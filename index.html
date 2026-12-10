@@ -617,7 +617,7 @@ function getArenaGeom(){
  const ringRy=Math.max(38,h*.135);
  const cabinX=w*.23;
  const cabinY=horizonY+16;
- const sledX=w*.81;
+ const sledX=w*.83;
  const sledY=h*.845;
  return {w,h,horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY,sledX,sledY};
 }
@@ -818,7 +818,6 @@ function drawWideSparkler(ctx,sx,sy,t){
  ctx.translate(sx,sy);
  const pulse=.85+.15*Math.sin(t*.024);
 
- // Uzun çırçıraq çubuğu
  ctx.strokeStyle="#e2e8f0";
  ctx.lineWidth=2.6;
  ctx.lineCap="round";
@@ -838,7 +837,6 @@ function drawWideSparkler(ctx,sx,sy,t){
  ctx.arc(tipX,tipY,46*pulse,0,Math.PI*2);
  ctx.fill();
 
- // Geniş və aydın uçan qığılcımlar
  const rays=18;
  for(let i=0;i<rays;i++){
   const ang=(Math.PI*2*i)/rays + Math.sin(t*.012+i)*.22;
@@ -895,29 +893,43 @@ function drawGoldRoseShape(ctx,cx,cy,s){
  ctx.save();
  ctx.translate(cx,cy);
  ctx.scale(s,s);
- ctx.strokeStyle="#22c55e";
+
+ // Saplaq və yarpaq
+ ctx.strokeStyle="#15803d";
  ctx.lineWidth=2.2;
  ctx.beginPath();
- ctx.moveTo(0,2);ctx.lineTo(0,11);
+ ctx.moveTo(0,3);ctx.lineTo(0,11.5);
  ctx.stroke();
 
- ctx.fillStyle="#16a34a";
+ ctx.fillStyle="#22c55e";
  ctx.beginPath();
- ctx.ellipse(4,7,3.5,1.8,-.4,0,Math.PI*2);
+ ctx.ellipse(4.2,7.8,3.6,1.7,-.35,0,Math.PI*2);
+ ctx.fill();
+
+ // Qat-qat qızılı ləçəklər
+ ctx.fillStyle="#ca8a04";
+ ctx.beginPath();
+ ctx.arc(-4.2,-1,4.8,0,Math.PI*2);
+ ctx.arc(4.2,-1,4.8,0,Math.PI*2);
+ ctx.arc(0,2.2,5.0,0,Math.PI*2);
  ctx.fill();
 
  ctx.fillStyle="#facc15";
- ctx.strokeStyle="#ca8a04";
- ctx.lineWidth=1.2;
  ctx.beginPath();
- ctx.arc(0,-2,6.5,0,Math.PI*2);
+ ctx.arc(-2.5,-2.6,4.5,0,Math.PI*2);
+ ctx.arc(2.5,-2.6,4.5,0,Math.PI*2);
+ ctx.arc(0,0.6,4.6,0,Math.PI*2);
+ ctx.fill();
+
+ // Mərkəzi zərif qızıl qönçə
+ ctx.fillStyle="#fef08a";
+ ctx.strokeStyle="#a16207";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.arc(0,-1.8,3.3,0,Math.PI*2);
  ctx.fill();
  ctx.stroke();
 
- ctx.fillStyle="#fef08a";
- ctx.beginPath();
- ctx.arc(-2,-3.5,2.5,0,Math.PI*2);
- ctx.fill();
  ctx.restore();
 }
 
@@ -926,7 +938,6 @@ function drawFingerHeartShape(ctx,cx,cy,s){
  ctx.translate(cx,cy);
  ctx.scale(s,s);
 
- // Kiçik qırmızı ürək (barmağın üstündə)
  ctx.fillStyle="#ef4444";
  ctx.beginPath();
  ctx.moveTo(0,-7);
@@ -936,7 +947,6 @@ function drawFingerHeartShape(ctx,cx,cy,s){
  ctx.bezierCurveTo(12,-8,5,-13,0,-7);
  ctx.fill();
 
- // Barmaq ürək jesti (şəkildəki kimi)
  ctx.fillStyle="#fdba74";
  ctx.strokeStyle="#9a3412";
  ctx.lineWidth=1.1;
@@ -949,37 +959,39 @@ function drawFingerHeartShape(ctx,cx,cy,s){
  ctx.restore();
 }
 
-function drawSledGiftsOverlay(ctx,sledX,sledY,t){
- // 1) Qızıl gül kartı: "1x" + qızıl gül + "çır çırağ"
- const roseX=sledX-24;
- const roseY=sledY-22;
+function drawSledGiftsOverlay(ctx,sledX,sledY){
+ // Hədiyyələr kirşənin tam üzərinə və bir-birindən daha aralı yerləşdirilir
+ const roseX=sledX-10;
+ const roseY=sledY-14;
 
  ctx.save();
- ctx.font="900 10px system-ui,sans-serif";
  ctx.textAlign="center";
- ctx.fillStyle="#fde047";
- ctx.strokeStyle="rgba(7,12,24,.9)";
- ctx.lineWidth=3;
- ctx.strokeText("1x",roseX,roseY-14);
- ctx.fillText("1x",roseX,roseY-14);
+ ctx.strokeStyle="rgba(7,12,24,.92)";
+ ctx.lineWidth=3.2;
 
- drawGoldRoseShape(ctx,roseX,roseY-1,1.05);
+ // Aşağıda aralı: 1x + qızıl gül + çır çırağ
+ ctx.font="900 10.5px system-ui,sans-serif";
+ ctx.strokeText("1x",roseX,roseY-15);
+ ctx.fillStyle="#fde047";
+ ctx.fillText("1x",roseX,roseY-15);
+
+ drawGoldRoseShape(ctx,roseX,roseY-1,1.1);
 
  ctx.font="800 9.5px system-ui,sans-serif";
- ctx.strokeText("çır çırağ",roseX,roseY+19);
+ ctx.strokeText("çır çırağ",roseX,roseY+20);
  ctx.fillStyle="#fef9c3";
- ctx.fillText("çır çırağ",roseX,roseY+19);
+ ctx.fillText("çır çırağ",roseX,roseY+20);
 
- // 2) Qızıl gülün yuxarısında: barmaq ürək + "5x" + "fişən at"
- const heartX=roseX+4;
- const heartY=roseY-46;
+ // Yuxarıda aralı: 5x + barmaq ürək + fişən at
+ const heartX=sledX-6;
+ const heartY=roseY-58;
 
- ctx.font="900 10px system-ui,sans-serif";
+ ctx.font="900 10.5px system-ui,sans-serif";
  ctx.strokeText("5x",heartX,heartY-16);
  ctx.fillStyle="#fda4af";
  ctx.fillText("5x",heartX,heartY-16);
 
- drawFingerHeartShape(ctx,heartX,heartY-1,1.05);
+ drawFingerHeartShape(ctx,heartX,heartY-1,1.08);
 
  ctx.font="800 9.5px system-ui,sans-serif";
  ctx.strokeText("fişən at",heartX,heartY+17);
@@ -1143,7 +1155,6 @@ function stepIceArena(now=performance.now()){
   ctx.fillRect(0,0,w,h);
  }
 
- // Səma fişəng partlayışları
  gameData.skyFireworks=gameData.skyFireworks.filter(fw=>fw.until>epoch);
  for(const fw of gameData.skyFireworks){
   fw.x+=fw.vx;
@@ -1235,8 +1246,7 @@ function stepIceArena(now=performance.now()){
   }
  }
 
- // Kirşə üzərində qızıl gül (1x / çır çırağ) və üstündə barmaq ürək (5x / fişən at)
- drawSledGiftsOverlay(ctx,sledX,sledY,now);
+ drawSledGiftsOverlay(ctx,sledX,sledY);
 
  gameData.thrownClothes=gameData.thrownClothes.filter(cl=>cl.until>epoch);
  for(const cl of gameData.thrownClothes){
