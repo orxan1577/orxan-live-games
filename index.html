@@ -889,47 +889,20 @@ function drawHandFirework(ctx,hx,hy,t){
  ctx.restore();
 }
 
-function drawRedRoseShape(ctx,cx,cy,s){
+function drawRoseEmojiBadge(ctx,cx,cy){
  ctx.save();
- ctx.translate(cx,cy);
- ctx.scale(s,s);
-
- // Yaşıl saplaq və yarpaq
- ctx.strokeStyle="#15803d";
- ctx.lineWidth=2.2;
+ const aura=ctx.createRadialGradient(cx,cy,2,cx,cy,16);
+ aura.addColorStop(0,"rgba(250,204,21,.48)");
+ aura.addColorStop(1,"rgba(250,204,21,0)");
+ ctx.fillStyle=aura;
  ctx.beginPath();
- ctx.moveTo(0,3);ctx.lineTo(0,11.5);
- ctx.stroke();
-
- ctx.fillStyle="#22c55e";
- ctx.beginPath();
- ctx.ellipse(4.2,7.8,3.6,1.7,-.35,0,Math.PI*2);
+ ctx.arc(cx,cy,16,0,Math.PI*2);
  ctx.fill();
 
- // Tam qırmızı ləçəklər
- ctx.fillStyle="#991b1b";
- ctx.beginPath();
- ctx.arc(-4.2,-1,4.8,0,Math.PI*2);
- ctx.arc(4.2,-1,4.8,0,Math.PI*2);
- ctx.arc(0,2.2,5.0,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#ef4444";
- ctx.beginPath();
- ctx.arc(-2.5,-2.6,4.5,0,Math.PI*2);
- ctx.arc(2.5,-2.6,4.5,0,Math.PI*2);
- ctx.arc(0,0.6,4.6,0,Math.PI*2);
- ctx.fill();
-
- // Qırmızı qönçə mərkəzi
- ctx.fillStyle="#fb7185";
- ctx.strokeStyle="#7f1d1d";
- ctx.lineWidth=1;
- ctx.beginPath();
- ctx.arc(0,-1.8,3.2,0,Math.PI*2);
- ctx.fill();
- ctx.stroke();
-
+ ctx.font="18px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText("🌹",cx,cy+1);
  ctx.restore();
 }
 
@@ -959,44 +932,45 @@ function drawFingerHeartShape(ctx,cx,cy,s){
  ctx.restore();
 }
 
-function drawSledGiftsOverlay(ctx,sledX,sledY){
- // Hər iki hədiyyə arabanın yuxarısında və bir-birindən aralı
- const roseX=sledX-4;
- const roseY=sledY-46;
+function drawRightSideGiftsOverlay(ctx,w,h){
+ // Sağ tərəfdə, qıraqda, ekranın tam ortasında və aralı yerləşdirilir
+ const rightX=Math.max(40,w-34);
+ const midY=h*.50;
+ const heartY=midY-46;
+ const roseY=midY+46;
 
  ctx.save();
  ctx.textAlign="center";
- ctx.strokeStyle="rgba(7,12,24,.92)";
+ ctx.textBaseline="alphabetic";
+ ctx.strokeStyle="rgba(7,12,24,.94)";
  ctx.lineWidth=3.2;
 
- // Aşağıdakı qrup: 1x + tam qırmızı gül + çır çırağ
+ // Yuxarı blok: 5x + barmaq ürək + fişən at
  ctx.font="900 10.5px system-ui,sans-serif";
- ctx.strokeText("1x",roseX,roseY-15);
- ctx.fillStyle="#fca5a5";
- ctx.fillText("1x",roseX,roseY-15);
-
- drawRedRoseShape(ctx,roseX,roseY-1,1.12);
-
- ctx.font="800 9.5px system-ui,sans-serif";
- ctx.strokeText("çır çırağ",roseX,roseY+20);
- ctx.fillStyle="#fef9c3";
- ctx.fillText("çır çırağ",roseX,roseY+20);
-
- // Yuxarıdakı qrup: 5x + barmaq ürək + fişən at
- const heartX=sledX-4;
- const heartY=roseY-62;
-
- ctx.font="900 10.5px system-ui,sans-serif";
- ctx.strokeText("5x",heartX,heartY-16);
+ ctx.strokeText("5x",rightX,heartY-16);
  ctx.fillStyle="#fda4af";
- ctx.fillText("5x",heartX,heartY-16);
+ ctx.fillText("5x",rightX,heartY-16);
 
- drawFingerHeartShape(ctx,heartX,heartY-1,1.08);
+ drawFingerHeartShape(ctx,rightX,heartY-1,1.08);
 
  ctx.font="800 9.5px system-ui,sans-serif";
- ctx.strokeText("fişən at",heartX,heartY+17);
+ ctx.strokeText("fişən at",rightX,heartY+17);
  ctx.fillStyle="#bae6fd";
- ctx.fillText("fişən at",heartX,heartY+17);
+ ctx.fillText("fişən at",rightX,heartY+17);
+
+ // Aşağı blok: 1x + 🌹 gül + çır çırağ
+ ctx.font="900 10.5px system-ui,sans-serif";
+ ctx.strokeText("1x",rightX,roseY-16);
+ ctx.fillStyle="#fde047";
+ ctx.fillText("1x",rightX,roseY-16);
+
+ drawRoseEmojiBadge(ctx,rightX,roseY-1);
+
+ ctx.font="800 9.5px system-ui,sans-serif";
+ ctx.strokeText("çır çırağ",rightX,roseY+20);
+ ctx.fillStyle="#fef9c3";
+ ctx.fillText("çır çırağ",rightX,roseY+20);
+
  ctx.restore();
 }
 
@@ -1113,7 +1087,7 @@ function stepIceArena(now=performance.now()){
  const ctx=canvas.getContext("2d"),{w,h,dpr}=arenaView;
  ctx.setTransform(dpr,0,0,dpr,0,0);
 
- const {horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY,sledX,sledY}=getArenaGeom();
+ const {horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY}=getArenaGeom();
  const epoch=Date.now();
  const crowdGaze=(gameData.crowdGazeUntil||0)>epoch;
 
@@ -1246,7 +1220,7 @@ function stepIceArena(now=performance.now()){
   }
  }
 
- drawSledGiftsOverlay(ctx,sledX,sledY);
+ drawRightSideGiftsOverlay(ctx,w,h);
 
  gameData.thrownClothes=gameData.thrownClothes.filter(cl=>cl.until>epoch);
  for(const cl of gameData.thrownClothes){
