@@ -353,7 +353,8 @@ function readUrlParams(){
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
 let isGameActive=false;
 let gameData={
- iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null
+ iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null,
+ skyFireworks:[],crowdGazeUntil:0,fireworkFlashUntil:0
 };
 let arenaView={w:360,h:480,dpr:1};
 let customBgImg=null;
@@ -611,17 +612,19 @@ function getArenaGeom(){
  const {w,h}=arenaView;
  const horizonY=h*.42;
  const ringCx=w/2;
- const ringCy=h*.665;
+ const ringCy=h*.735;
  const ringRx=Math.max(76,w*.34);
- const ringRy=Math.max(40,h*.155);
+ const ringRy=Math.max(38,h*.135);
  const cabinX=w*.23;
  const cabinY=horizonY+16;
- return {w,h,horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY};
+ const sledX=w*.81;
+ const sledY=h*.845;
+ return {w,h,horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY,sledX,sledY};
 }
 
 function clampToIceRing(p,ringCx,ringCy,ringRx,ringRy){
  const safeRx=Math.max(24,ringRx-16);
- const safeRy=Math.max(16,ringRy-12);
+ const safeRy=Math.max(14,ringRy-10);
  const nx=(p.x-ringCx)/safeRx;
  const ny=(p.y-ringCy)/safeRy;
  const dist=Math.hypot(nx,ny);
@@ -654,9 +657,10 @@ function ensureIcePlayer(rawUser,extraText="",forcedGender=null){
   p={
    name,gender,phase:Math.random()*Math.PI*2,
    x:ringCx+Math.cos(angle)*(ringRx-16)*rad,
-   y:ringCy+Math.sin(angle)*(ringRy-12)*rad,
+   y:ringCy+Math.sin(angle)*(ringRy-10)*rad,
    vx:(Math.random()-.5)*1.05,vy:(Math.random()-.5)*.68,
-   scale:.74,bubble:"",bubbleUntil:0,boostUntil:0,clapUntil:0,lanternUntil:0,
+   scale:.74,bubble:"",bubbleUntil:0,boostUntil:0,clapUntil:0,
+   sparklerUntil:0,handFireworkUntil:0,gazeUpUntil:0,
    walkToHouse:false,startX:0,startY:0,
    targetX:0,targetY:0,walkStartAt:0,walkDuration:1800,hiddenInHouse:false
   };
@@ -723,14 +727,14 @@ function triggerHouseScene(rawUser,points=30){
   if(pl1){
    pl1.hiddenInHouse=false;pl1.walkToHouse=false;
    pl1.x=ringCx+Math.cos(ang)*(ringRx-18)*.5;
-   pl1.y=ringCy+Math.sin(ang)*(ringRy-14)*.5;
+   pl1.y=ringCy+Math.sin(ang)*(ringRy-12)*.5;
    pl1.boostUntil=Date.now()+4000;
    pl1.bubble="";pl1.bubbleUntil=0;
   }
   if(pl2){
    pl2.hiddenInHouse=false;pl2.walkToHouse=false;
    pl2.x=ringCx+Math.cos(ang+.8)*(ringRx-18)*.5;
-   pl2.y=ringCy+Math.sin(ang+.8)*(ringRy-14)*.5;
+   pl2.y=ringCy+Math.sin(ang+.8)*(ringRy-12)*.5;
    pl2.boostUntil=Date.now()+4000;
    pl2.bubble="";pl2.bubbleUntil=0;
   }
@@ -738,23 +742,65 @@ function triggerHouseScene(rawUser,points=30){
  },6000);
 }
 
+function spawnSkyFireworkBurst(nowMs){
+ const {w,h}=arenaView;
+ const palette=["#f43f5e","#facc15","#38bdf8","#22c55e","#e879f9","#fb923c"];
+ const bursts=3;
+ for(let b=0;b<bursts;b++){
+  const bx=w*(.18+.64*Math.random());
+  const by=h*(.10+.22*Math.random());
+  const color=palette[Math.floor(Math.random()*palette.length)];
+  const count=28;
+  for(let i=0;i<count;i++){
+   const ang=(Math.PI*2*i)/count+(Math.random()-.5)*.18;
+   const spd=1.1+Math.random()*2.3;
+   gameData.skyFireworks.push({
+    x:bx,y:by,
+    vx:Math.cos(ang)*spd,
+    vy:Math.sin(ang)*spd-.35,
+    color,
+    r:1.8+Math.random()*1.8,
+    born:nowMs,
+    until:nowMs+2400+Math.random()*600
+   });
+  }
+ }
+ gameData.fireworkFlashUntil=nowMs+550;
+ gameData.crowdGazeUntil=nowMs+5500;
+ for(const pl of gameData.icePlayers){
+  pl.clapUntil=nowMs+5500;
+  pl.gazeUpUntil=nowMs+5500;
+ }
+}
+
 function handleIceGift(rawUser,giftName,diamonds,repeatCount,totalPoints){
  const p=ensureIcePlayer(rawUser,giftName);
  const gLower=String(giftName||"").toLowerCase().trim();
  const coins=Math.max(Number(diamonds||0),Number(repeatCount||1)*((gLower.includes("rose")||gLower.includes("gül")||gLower.includes("qızıl"))?1:Number(diamonds||0)));
- const isRose=gLower.includes("rose")||gLower.includes("gül")||gLower.includes("qızıl")||gLower.includes("flower");
+ const isFingerHeart=gLower.includes("finger")||gLower.includes("barmaq")||gLower.includes("heart")||gLower.includes("kalp")||gLower.includes("ürək")||gLower.includes("fişəng")||gLower.includes("firework")||coins===5;
+ const isRose=!isFingerHeart && (gLower.includes("rose")||gLower.includes("gül")||gLower.includes("qızıl")||gLower.includes("flower")||coins===1);
  const isSixCoins=coins===6||Number(diamonds)===6;
  const isThirtyCoins=coins>=30||Number(diamonds)>=30;
  const now=Date.now();
 
  gameData.iceTarget=Math.min(gameData.iceGoal,gameData.iceTarget+totalPoints);
- beep(isThirtyCoins?720:isSixCoins?640:560,.08);
+ beep(isFingerHeart?780:isRose?660:isThirtyCoins?720:isSixCoins?640:560,.09);
 
  if(isRose){
-  p.lanternUntil=now+9000;
-  p.clapUntil=now+3500;
-  p.boostUntil=now+3500;
-  p.bubble="";p.bubbleUntil=0;
+  p.sparklerUntil=now+8000;
+  p.boostUntil=now+4000;
+  p.bubble="✨ Çır çırağ!";
+  p.bubbleUntil=now+4500;
+  return;
+ }
+ if(isFingerHeart){
+  p.handFireworkUntil=now+5500;
+  p.clapUntil=now+5500;
+  p.gazeUpUntil=now+5500;
+  p.boostUntil=now+4000;
+  p.bubble="🎆 Fişəng!";
+  p.bubbleUntil=now+4500;
+  spawnSkyFireworkBurst(now);
   return;
  }
  if(isThirtyCoins){triggerHouseScene(rawUser,totalPoints);return;}
@@ -767,60 +813,189 @@ function handleIceGift(rawUser,giftName,diamonds,repeatCount,totalPoints){
  p.boostUntil=now+3500;
 }
 
-function drawLitLantern(ctx,lx,ly,t){
- const pulse=.82+.18*Math.sin(t*.016);
+function drawWideSparkler(ctx,sx,sy,t){
  ctx.save();
- ctx.translate(lx,ly);
- const glow=ctx.createRadialGradient(0,-4,2,0,-4,24*pulse);
- glow.addColorStop(0,"rgba(255,252,200,1)");
- glow.addColorStop(.45,"rgba(250,204,21,.65)");
+ ctx.translate(sx,sy);
+ const pulse=.85+.15*Math.sin(t*.024);
+
+ // Uzun çırçıraq çubuğu
+ ctx.strokeStyle="#e2e8f0";
+ ctx.lineWidth=2.6;
+ ctx.lineCap="round";
+ ctx.beginPath();
+ ctx.moveTo(0,8);
+ ctx.lineTo(14,-16);
+ ctx.stroke();
+
+ const tipX=14,tipY=-16;
+ const glow=ctx.createRadialGradient(tipX,tipY,2,tipX,tipY,46*pulse);
+ glow.addColorStop(0,"rgba(255,255,240,1)");
+ glow.addColorStop(.32,"rgba(250,204,21,.85)");
+ glow.addColorStop(.68,"rgba(251,146,60,.35)");
  glow.addColorStop(1,"rgba(250,204,21,0)");
  ctx.fillStyle=glow;
  ctx.beginPath();
- ctx.arc(0,-4,24*pulse,0,Math.PI*2);
+ ctx.arc(tipX,tipY,46*pulse,0,Math.PI*2);
  ctx.fill();
 
- ctx.strokeStyle="#fde68a";
- ctx.lineWidth=1.4;
- ctx.beginPath();
- ctx.moveTo(0,-12);
- ctx.lineTo(0,-8);
- ctx.stroke();
+ // Geniş və aydın uçan qığılcımlar
+ const rays=18;
+ for(let i=0;i<rays;i++){
+  const ang=(Math.PI*2*i)/rays + Math.sin(t*.012+i)*.22;
+  const len=12+16*((Math.sin(t*.021+i*1.7)+1)*.5);
+  ctx.strokeStyle=(i%2===0)?"#fef08a":"#fb923c";
+  ctx.lineWidth=(i%3===0)?2.2:1.5;
+  ctx.beginPath();
+  ctx.moveTo(tipX+Math.cos(ang)*3,tipY+Math.sin(ang)*3);
+  ctx.lineTo(tipX+Math.cos(ang)*len,tipY+Math.sin(ang)*len);
+  ctx.stroke();
 
- ctx.fillStyle="#b45309";
- ctx.beginPath();
- ctx.moveTo(-5,-8);
- ctx.lineTo(0,-11);
- ctx.lineTo(5,-8);
- ctx.closePath();
- ctx.fill();
-
- ctx.fillStyle="#fef08a";
- ctx.strokeStyle="#78350f";
- ctx.lineWidth=1.2;
- ctx.beginPath();
- ctx.roundRect(-4.5,-8,9,10,2.5);
- ctx.fill();
- ctx.stroke();
-
- ctx.fillStyle="#ffffff";
- ctx.beginPath();
- ctx.arc(0,-3,2.3*pulse,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#92400e";
- ctx.fillRect(-5,2,10,2);
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();
+  ctx.arc(tipX+Math.cos(ang)*len,tipY+Math.sin(ang)*len,2.1,0,Math.PI*2);
+  ctx.fill();
+ }
  ctx.restore();
 }
 
-function drawSanta(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,holdingLantern=false){
+function drawHandFirework(ctx,hx,hy,t){
+ ctx.save();
+ ctx.translate(hx,hy);
+ const pulse=.85+.15*Math.sin(t*.025);
+ const glow=ctx.createRadialGradient(0,-6,2,0,-6,38*pulse);
+ glow.addColorStop(0,"rgba(255,255,255,1)");
+ glow.addColorStop(.35,"rgba(244,63,94,.75)");
+ glow.addColorStop(.7,"rgba(56,189,248,.35)");
+ glow.addColorStop(1,"rgba(56,189,248,0)");
+ ctx.fillStyle=glow;
+ ctx.beginPath();
+ ctx.arc(0,-6,38*pulse,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#f8fafc";
+ ctx.lineWidth=2.5;
+ ctx.beginPath();
+ ctx.moveTo(-4,6);
+ ctx.lineTo(6,-10);
+ ctx.stroke();
+
+ const cols=["#f43f5e","#facc15","#38bdf8","#a855f7","#22c55e"];
+ for(let i=0;i<14;i++){
+  const ang=(Math.PI*2*i)/14+t*.006;
+  const rad=9+10*((Math.cos(t*.02+i)+1)*.5);
+  ctx.fillStyle=cols[i%cols.length];
+  ctx.beginPath();
+  ctx.arc(6+Math.cos(ang)*rad,-10+Math.sin(ang)*rad,2.6,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.restore();
+}
+
+function drawGoldRoseShape(ctx,cx,cy,s){
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.scale(s,s);
+ ctx.strokeStyle="#22c55e";
+ ctx.lineWidth=2.2;
+ ctx.beginPath();
+ ctx.moveTo(0,2);ctx.lineTo(0,11);
+ ctx.stroke();
+
+ ctx.fillStyle="#16a34a";
+ ctx.beginPath();
+ ctx.ellipse(4,7,3.5,1.8,-.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#facc15";
+ ctx.strokeStyle="#ca8a04";
+ ctx.lineWidth=1.2;
+ ctx.beginPath();
+ ctx.arc(0,-2,6.5,0,Math.PI*2);
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.fillStyle="#fef08a";
+ ctx.beginPath();
+ ctx.arc(-2,-3.5,2.5,0,Math.PI*2);
+ ctx.fill();
+ ctx.restore();
+}
+
+function drawFingerHeartShape(ctx,cx,cy,s){
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.scale(s,s);
+
+ // Kiçik qırmızı ürək (barmağın üstündə)
+ ctx.fillStyle="#ef4444";
+ ctx.beginPath();
+ ctx.moveTo(0,-7);
+ ctx.bezierCurveTo(-5,-13,-12,-8,-6,-2);
+ ctx.lineTo(0,3);
+ ctx.lineTo(6,-2);
+ ctx.bezierCurveTo(12,-8,5,-13,0,-7);
+ ctx.fill();
+
+ // Barmaq ürək jesti (şəkildəki kimi)
+ ctx.fillStyle="#fdba74";
+ ctx.strokeStyle="#9a3412";
+ ctx.lineWidth=1.1;
+ ctx.beginPath();
+ ctx.roundRect(-5,1,5.5,10,2.5);
+ ctx.roundRect(0.5,2.5,5,8.5,2.2);
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.restore();
+}
+
+function drawSledGiftsOverlay(ctx,sledX,sledY,t){
+ // 1) Qızıl gül kartı: "1x" + qızıl gül + "çır çırağ"
+ const roseX=sledX-24;
+ const roseY=sledY-22;
+
+ ctx.save();
+ ctx.font="900 10px system-ui,sans-serif";
+ ctx.textAlign="center";
+ ctx.fillStyle="#fde047";
+ ctx.strokeStyle="rgba(7,12,24,.9)";
+ ctx.lineWidth=3;
+ ctx.strokeText("1x",roseX,roseY-14);
+ ctx.fillText("1x",roseX,roseY-14);
+
+ drawGoldRoseShape(ctx,roseX,roseY-1,1.05);
+
+ ctx.font="800 9.5px system-ui,sans-serif";
+ ctx.strokeText("çır çırağ",roseX,roseY+19);
+ ctx.fillStyle="#fef9c3";
+ ctx.fillText("çır çırağ",roseX,roseY+19);
+
+ // 2) Qızıl gülün yuxarısında: barmaq ürək + "5x" + "fişən at"
+ const heartX=roseX+4;
+ const heartY=roseY-46;
+
+ ctx.font="900 10px system-ui,sans-serif";
+ ctx.strokeText("5x",heartX,heartY-16);
+ ctx.fillStyle="#fda4af";
+ ctx.fillText("5x",heartX,heartY-16);
+
+ drawFingerHeartShape(ctx,heartX,heartY-1,1.05);
+
+ ctx.font="800 9.5px system-ui,sans-serif";
+ ctx.strokeText("fişən at",heartX,heartY+17);
+ ctx.fillStyle="#bae6fd";
+ ctx.fillText("fişən at",heartX,heartY+17);
+ ctx.restore();
+}
+
+function drawSanta(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,sparkler=false,handFirework=false,gazeUp=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
  const danceSpeed=dancing?.011:.0085;
  const danceTilt=(dancing||boostGlow)?Math.sin(t*danceSpeed)*.11:0;
  const danceHop=(dancing||boostGlow)?Math.abs(Math.sin(t*danceSpeed))*2.8:0;
  ctx.translate(0,-danceHop);ctx.rotate(danceTilt);
  const sway=Math.sin(t*(dancing?.008:.004))*(dancing?2.4:1.6);
- const clapSwing=clapping?Math.sin(t*.014)*4.2:0;
+ const clapSwing=clapping?Math.sin(t*.016)*4.8:0;
  const armWave=(dancing||boostGlow)?Math.sin(t*danceSpeed)*4.5:0;
  ctx.fillStyle="rgba(2,6,23,.45)";ctx.beginPath();ctx.ellipse(0,2+danceHop,14,5,0,0,Math.PI*2);ctx.fill();
  if(boostGlow){ctx.strokeStyle="#fde047";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-20,16,24,0,0,Math.PI*2);ctx.stroke()}
@@ -830,7 +1005,7 @@ function drawSanta(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,
  ctx.fillStyle="#ffffff";ctx.fillRect(-11,-8+sway*.3,22,4);ctx.fillRect(-11,-25+sway*.3,22,4);
  ctx.fillStyle="#0f172a";ctx.fillRect(-11,-16+sway*.3,22,3);
  ctx.fillStyle="#facc15";ctx.fillRect(-3.5,-16.5+sway*.3,7,4);
- if(clapping||dancing||boostGlow||holdingLantern){
+ if(clapping||dancing||boostGlow||sparkler||handFirework){
   ctx.strokeStyle="#dc2626";ctx.lineWidth=3.8;ctx.lineCap="round";
   ctx.beginPath();
   ctx.moveTo(-10,-21);ctx.lineTo(-14-armWave*.35,-29+clapSwing*.45);
@@ -841,24 +1016,26 @@ function drawSanta(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,
   ctx.arc(-14-armWave*.35,-30+clapSwing*.45,3.1,0,Math.PI*2);
   ctx.arc(14+armWave*.35,-30-clapSwing*.45,3.1,0,Math.PI*2);
   ctx.fill();
-  if(holdingLantern)drawLitLantern(ctx,16+armWave*.35,-25-clapSwing*.45,t);
+  if(sparkler)drawWideSparkler(ctx,15+armWave*.35,-30-clapSwing*.45,t);
+  if(handFirework)drawHandFirework(ctx,15+armWave*.35,-30-clapSwing*.45,t);
  }
  ctx.fillStyle="#fed7aa";ctx.beginPath();ctx.arc(0,-31+sway*.5,7.5,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(0,-27.5+sway*.5,7,0,Math.PI);ctx.fill();
- ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(-2.5,-32+sway*.5,1.2,0,Math.PI*2);ctx.arc(2.5,-32+sway*.5,1.2,0,Math.PI*2);ctx.fill();
+ const eyeDy=gazeUp?-1.6:0;
+ ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(-2.5,-32+sway*.5+eyeDy,1.2,0,Math.PI*2);ctx.arc(2.5,-32+sway*.5+eyeDy,1.2,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#ef4444";ctx.beginPath();ctx.moveTo(-8,-35+sway*.5);ctx.lineTo(0,-48+sway*.5);ctx.lineTo(8,-35+sway*.5);ctx.closePath();ctx.fill();
  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.roundRect(-9,-37+sway*.5,18,4,2);ctx.arc(0,-48+sway*.5,3.5,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 
-function drawSnowMaiden(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,holdingLantern=false){
+function drawSnowMaiden(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=false,sparkler=false,handFirework=false,gazeUp=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
  const danceSpeed=dancing?.011:.0085;
  const danceTilt=(dancing||boostGlow)?Math.cos(t*danceSpeed)*.11:0;
  const danceHop=(dancing||boostGlow)?Math.abs(Math.cos(t*danceSpeed))*2.8:0;
  ctx.translate(0,-danceHop);ctx.rotate(danceTilt);
  const sway=Math.cos(t*(dancing?.008:.004))*(dancing?2.4:1.6);
- const clapSwing=clapping?Math.sin(t*.014)*4.2:0;
+ const clapSwing=clapping?Math.sin(t*.016)*4.8:0;
  const armWave=(dancing||boostGlow)?Math.cos(t*danceSpeed)*4.5:0;
  ctx.fillStyle="rgba(2,6,23,.45)";ctx.beginPath();ctx.ellipse(0,2+danceHop,13,4.8,0,0,Math.PI*2);ctx.fill();
  if(boostGlow){ctx.strokeStyle="#fde047";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-20,15,23,0,0,Math.PI*2);ctx.stroke()}
@@ -877,7 +1054,7 @@ function drawSnowMaiden(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=f
 
  ctx.fillStyle="#0284c7";ctx.beginPath();ctx.moveTo(-7,-24+sway*.3);ctx.lineTo(7,-24+sway*.3);ctx.lineTo(12,-3.5);ctx.lineTo(-12,-3.5);ctx.closePath();ctx.fill();
  ctx.fillStyle="#e0f2fe";ctx.fillRect(-12,-6.5+sway*.3,24,3.5);ctx.fillRect(-8,-24+sway*.3,16,3.5);
- if(clapping||dancing||boostGlow||holdingLantern){
+ if(clapping||dancing||boostGlow||sparkler||handFirework){
   ctx.strokeStyle="#0284c7";ctx.lineWidth=3.6;ctx.lineCap="round";
   ctx.beginPath();
   ctx.moveTo(-8,-20);ctx.lineTo(-13-armWave*.35,-28+clapSwing*.45);
@@ -888,7 +1065,8 @@ function drawSnowMaiden(ctx,x,y,scale,t,clapping=false,boostGlow=false,dancing=f
   ctx.arc(-13-armWave*.35,-29+clapSwing*.45,2.9,0,Math.PI*2);
   ctx.arc(13+armWave*.35,-29-clapSwing*.45,2.9,0,Math.PI*2);
   ctx.fill();
-  if(holdingLantern)drawLitLantern(ctx,-15-armWave*.35,-24+clapSwing*.45,t);
+  if(sparkler)drawWideSparkler(ctx,-14-armWave*.35,-29+clapSwing*.45,t);
+  if(handFirework)drawHandFirework(ctx,-14-armWave*.35,-29+clapSwing*.45,t);
  }
  ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(0,-30+sway*.5,7,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(0,-31.5+sway*.5,7.5,Math.PI,Math.PI*2);ctx.fill();
@@ -923,8 +1101,9 @@ function stepIceArena(now=performance.now()){
  const ctx=canvas.getContext("2d"),{w,h,dpr}=arenaView;
  ctx.setTransform(dpr,0,0,dpr,0,0);
 
- const {horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY}=getArenaGeom();
+ const {horizonY,ringCx,ringCy,ringRx,ringRy,cabinX,cabinY,sledX,sledY}=getArenaGeom();
  const epoch=Date.now();
+ const crowdGaze=(gameData.crowdGazeUntil||0)>epoch;
 
  ctx.clearRect(0,0,w,h);
 
@@ -958,19 +1137,42 @@ function stepIceArena(now=performance.now()){
   ctx.fillStyle=ground;ctx.fillRect(0,horizonY,w,h-horizonY);
  }
 
+ if((gameData.fireworkFlashUntil||0)>epoch){
+  const alpha=.16*((gameData.fireworkFlashUntil-epoch)/550);
+  ctx.fillStyle=`rgba(255,245,180,${alpha})`;
+  ctx.fillRect(0,0,w,h);
+ }
+
+ // Səma fişəng partlayışları
+ gameData.skyFireworks=gameData.skyFireworks.filter(fw=>fw.until>epoch);
+ for(const fw of gameData.skyFireworks){
+  fw.x+=fw.vx;
+  fw.y+=fw.vy;
+  fw.vy+=.038;
+  fw.vx*=.988;
+  const rem=Math.max(0,(fw.until-epoch)/2600);
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,rem*1.3);
+  ctx.fillStyle=fw.color;
+  ctx.beginPath();
+  ctx.arc(fw.x,fw.y,fw.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
+
  const baseScale=Math.max(.72,Math.min(1.02,w/390));
  const hostScale=baseScale*1.5;
  const renderList=[];
 
- const centerSpanX=Math.min(26,ringRx*.22);
- const centerSpanY=Math.min(11,ringRy*.18);
+ const centerSpanX=Math.min(24,ringRx*.22);
+ const centerSpanY=Math.min(8,ringRy*.16);
  const santaX=ringCx-centerSpanX+Math.cos(now*.0022)*(centerSpanX*.65);
- const santaY=ringCy-2+Math.sin(now*.0026)*(centerSpanY*.65);
+ const santaY=ringCy-1+Math.sin(now*.0026)*(centerSpanY*.65);
  const maidenX=ringCx+centerSpanX+Math.sin(now*.0024)*(centerSpanX*.65);
- const maidenY=ringCy+2+Math.cos(now*.0025)*(centerSpanY*.65);
+ const maidenY=ringCy+1+Math.cos(now*.0025)*(centerSpanY*.65);
 
- renderList.push({kind:"hostSanta",x:santaX,y:santaY,scale:hostScale,clapping:false,boost:false,dancing:true,lantern:false});
- renderList.push({kind:"hostMaiden",x:maidenX,y:maidenY,scale:hostScale,clapping:false,boost:false,dancing:true,lantern:false});
+ renderList.push({kind:"hostSanta",x:santaX,y:santaY,scale:hostScale,clapping:crowdGaze,boost:false,dancing:true,sparkler:false,handFirework:false,gazeUp:crowdGaze});
+ renderList.push({kind:"hostMaiden",x:maidenX,y:maidenY,scale:hostScale,clapping:crowdGaze,boost:false,dancing:true,sparkler:false,handFirework:false,gazeUp:crowdGaze});
 
  for(const p of gameData.icePlayers){
   if(p.hiddenInHouse)continue;
@@ -998,10 +1200,12 @@ function stepIceArena(now=performance.now()){
    kind:p.gender==="female"?"female":"male",
    x:p.x,y:p.y,
    scale:baseScale*p.scale,
-   clapping:p.clapUntil>epoch,
+   clapping:p.clapUntil>epoch||crowdGaze,
    boost:p.boostUntil>epoch,
    dancing:p.boostUntil>epoch,
-   lantern:(p.lanternUntil||0)>epoch,
+   sparkler:(p.sparklerUntil||0)>epoch,
+   handFirework:(p.handFireworkUntil||0)>epoch,
+   gazeUp:(p.gazeUpUntil||0)>epoch||crowdGaze,
    player:p
   });
  }
@@ -1009,10 +1213,10 @@ function stepIceArena(now=performance.now()){
  renderList.sort((a,b)=>a.y-b.y);
 
  for(const item of renderList){
-  if(item.kind==="hostSanta"){drawSanta(ctx,item.x,item.y,item.scale,now,false,false,item.dancing,item.lantern);continue}
-  if(item.kind==="hostMaiden"){drawSnowMaiden(ctx,item.x,item.y,item.scale,now,false,false,item.dancing,item.lantern);continue}
-  if(item.kind==="female")drawSnowMaiden(ctx,item.x,item.y-4,item.scale,now+item.player.phase*200,item.clapping,item.boost,item.dancing,item.lantern);
-  else drawSanta(ctx,item.x,item.y-4,item.scale,now+item.player.phase*200,item.clapping,item.boost,item.dancing,item.lantern);
+  if(item.kind==="hostSanta"){drawSanta(ctx,item.x,item.y,item.scale,now,item.clapping,false,item.dancing,item.sparkler,item.handFirework,item.gazeUp);continue}
+  if(item.kind==="hostMaiden"){drawSnowMaiden(ctx,item.x,item.y,item.scale,now,item.clapping,false,item.dancing,item.sparkler,item.handFirework,item.gazeUp);continue}
+  if(item.kind==="female")drawSnowMaiden(ctx,item.x,item.y-4,item.scale,now+item.player.phase*200,item.clapping,item.boost,item.dancing,item.sparkler,item.handFirework,item.gazeUp);
+  else drawSanta(ctx,item.x,item.y-4,item.scale,now+item.player.phase*200,item.clapping,item.boost,item.dancing,item.sparkler,item.handFirework,item.gazeUp);
 
   const p=item.player;
   const headTopY=item.y-48*item.scale;
@@ -1030,6 +1234,9 @@ function stepIceArena(now=performance.now()){
    ctx.fillText(bText,item.x,by+1,bw-8);
   }
  }
+
+ // Kirşə üzərində qızıl gül (1x / çır çırağ) və üstündə barmaq ürək (5x / fişən at)
+ drawSledGiftsOverlay(ctx,sledX,sledY,now);
 
  gameData.thrownClothes=gameData.thrownClothes.filter(cl=>cl.until>epoch);
  for(const cl of gameData.thrownClothes){
