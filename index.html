@@ -3,100 +3,353 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ORXAN LIVE GAMES — 4K Buz Arenası</title>
+<title>ORXAN LIVE GAMES — Yeni Konsert</title>
 <style>
-:root{--bg:#070912;--panel:#11162a;--panel2:#171e38;--border:rgba(255,255,255,.1);--text:#f3f6ff;--muted:#9aa6c7;--blue:#2f80ed;--red:#eb3b5a;--green:#20bf6b;--gold:#f7b731;--cyan:#2bcbba;--purple:#8854d0}
+:root{
+ --bg:#05060b;
+ --panel:#101526;
+ --panel2:#171f38;
+ --border:rgba(255,255,255,.12);
+ --text:#f4f7ff;
+ --muted:#9aa6c7;
+ --blue:#2f80ed;
+ --red:#eb3b5a;
+ --green:#20bf6b;
+ --gold:#f7b731;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;width:100%;overflow-x:hidden}
-.app-shell{width:100%;max-width:100%;min-height:100vh;background:linear-gradient(180deg,rgba(11,16,33,.82),rgba(7,9,18,.88));background-size:cover;background-position:center;display:flex;flex-direction:column;position:relative}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:rgba(14,20,38,.92);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
-.brand-box{min-width:0;flex:1}.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
-button{border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:700;font-size:11px;padding:7px 9px;cursor:pointer;background:var(--panel2);transition:transform .1s,opacity .15s}button:active{transform:scale(.96)}
-.btn-connect{display:inline-flex;align-items:center;gap:5px;background:rgba(47,128,237,.18);border-color:rgba(47,128,237,.45)}.btn-connect.live{background:rgba(32,191,107,.22);border-color:rgba(32,191,107,.65);color:#9ff5c6}.btn-connect.err{background:rgba(235,59,90,.2);border-color:rgba(235,59,90,.55);color:#ff9eb0}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}.btn-connect.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}.btn-connect.err .dot{background:var(--red)}
-.stage{padding:12px;display:flex;flex-direction:column;gap:10px;width:100%;flex:1}.arena-card,.guide-card{background:rgba(17,22,42,.85);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);width:100%;backdrop-filter:blur(5px)}
-.ice-target-wrap{margin-bottom:8px}.ice-target-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;color:#bce8ff}.ice-target-bar{height:12px;border-radius:999px;background:#091526;border:1px solid rgba(125,211,252,.35);overflow:hidden}.ice-target-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a7f3d0);transition:width .22s}
-.ice-canvas{width:100%;height:420px;display:block;border-radius:14px;border:1px solid rgba(186,230,253,.45);background:#071224;box-shadow:inset 0 0 46px rgba(56,189,248,.25),0 14px 30px rgba(0,0,0,.5)}
+html,body{
+ margin:0;padding:0;
+ background:#05060b;
+ color:var(--text);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ min-height:100vh;width:100%;overflow-x:hidden;
+}
+
+/* Saytın özünə girəndə tam qara fon */
+.app-shell{
+ width:100%;max-width:100%;min-height:100vh;
+ background:#05060b;
+ display:flex;flex-direction:column;position:relative;
+}
+.app-shell.in-game{
+ background:linear-gradient(180deg,rgba(7,10,20,.65),rgba(5,7,14,.78));
+ background-size:cover;background-position:center;
+}
+
+.topbar{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:10px 12px;
+ background:#090c14;
+ border-bottom:1px solid var(--border);
+ position:sticky;top:0;z-index:20;
+}
+.brand-box{min-width:0;flex:1}
+.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+button{
+ border:1px solid var(--border);border-radius:10px;
+ color:var(--text);font-weight:700;font-size:11px;
+ padding:7px 10px;cursor:pointer;background:var(--panel2);
+ transition:transform .1s,opacity .15s;
+}
+button:active{transform:scale(.96)}
+
+.btn-tiktok{
+ display:inline-flex;align-items:center;gap:6px;
+ background:rgba(37,244,238,.12);
+ border-color:rgba(37,244,238,.45);
+ color:#e6fffd;
+}
+.btn-tiktok.live{
+ background:rgba(32,191,107,.22);
+ border-color:rgba(32,191,107,.7);
+ color:#9ff5c6;
+}
+.btn-tiktok.err{
+ background:rgba(235,59,90,.2);
+ border-color:rgba(235,59,90,.6);
+ color:#ff9eb0;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.btn-tiktok.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.btn-tiktok.err .dot{background:var(--red)}
+
+/* Qara giriş ekranı və Yeni Konsert paneli */
+.lobby-screen{
+ flex:1;
+ background:#05060b;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+ padding:18px 14px 28px;
+ gap:14px;
+}
+.lobby-screen.hidden{display:none}
+
+.concert-panel{
+ background:#0d111d;
+ border:1px solid rgba(255,255,255,.14);
+ border-radius:18px;
+ padding:16px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ box-shadow:0 16px 36px rgba(0,0,0,.65);
+}
+.concert-badge{
+ font-size:10px;font-weight:800;letter-spacing:.7px;
+ color:#fde047;text-transform:uppercase;
+}
+.concert-title{font-size:18px;font-weight:900;margin:0}
+.concert-desc{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.btn-concert-enter{
+ width:100%;
+ padding:12px 14px;
+ font-size:13px;
+ font-weight:800;
+ border-radius:12px;
+ background:linear-gradient(90deg,#2563eb,#06b6d4);
+ border:none;
+ color:#fff;
+}
+
+/* Oyun yüklənmə paneli */
+.loading-panel{
+ flex:1;
+ background:#05060b;
+ display:none;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+ gap:14px;
+ text-align:center;
+}
+.loading-panel.active{display:flex}
+.spinner{
+ width:38px;height:38px;border-radius:50%;
+ border:3px solid rgba(255,255,255,.15);
+ border-top-color:#38bdf8;
+ animation:spin .85s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-bar-wrap{
+ width:100%;max-width:300px;height:8px;
+ border-radius:999px;background:#111729;overflow:hidden;
+ border:1px solid var(--border);
+}
+.loading-bar-fill{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#38bdf8,#facc15);
+ transition:width .25s ease;
+}
+
+/* Oyun ekranı */
+.stage{
+ padding:12px;display:none;flex-direction:column;gap:10px;width:100%;flex:1;
+}
+.stage.active{display:flex}
+
+.arena-card,.guide-card{
+ background:rgba(14,19,36,.86);
+ border:1px solid var(--border);
+ border-radius:16px;padding:12px;
+ box-shadow:0 10px 28px rgba(0,0,0,.35);
+ width:100%;
+}
+.ice-target-wrap{margin-bottom:8px}
+.ice-target-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;color:#bce8ff}
+.ice-target-bar{height:12px;border-radius:999px;background:#091526;border:1px solid rgba(125,211,252,.35);overflow:hidden}
+.ice-target-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a7f3d0);transition:width .22s}
+
+.ice-canvas{
+ width:100%;height:440px;display:block;
+ border-radius:14px;
+ border:1px solid rgba(186,230,253,.45);
+ background:#071224;
+ box-shadow:inset 0 0 46px rgba(56,189,248,.22),0 14px 30px rgba(0,0,0,.55);
+}
+
 .guide-card{display:flex;flex-direction:column;gap:8px}
 .guide-title{font-size:12px;font-weight:800;color:#e0f2fe;display:flex;justify-content:space-between;align-items:center}
 .gift-list{display:grid;grid-template-columns:1fr;gap:6px}
-.gift-row{background:rgba(9,13,26,.78);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:11px;line-height:1.4;color:#dbeafe;display:flex;justify-content:space-between;gap:8px}
+.gift-row{background:rgba(9,13,26,.82);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:11px;line-height:1.4;color:#dbeafe;display:flex;justify-content:space-between;gap:8px}
 .gift-tag{font-weight:800;color:#fde047;white-space:nowrap}
-.log-box{background:rgba(8,12,24,.88);border:1px solid var(--border);border-radius:10px;padding:8px;max-height:110px;overflow-y:auto;font-size:11px;line-height:1.4;color:#c8d3f5}
-.modal-backdrop{position:fixed;inset:0;background:rgba(4,6,14,.82);display:none;justify-content:center;align-items:center;padding:14px;z-index:50}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:#10162b;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-title{font-size:14px;font-weight:800}
-label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
+.log-box{background:rgba(8,12,24,.9);border:1px solid var(--border);border-radius:10px;padding:8px;max-height:110px;overflow-y:auto;font-size:11px;line-height:1.4;color:#c8d3f5}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(3,5,11,.84);display:none;justify-content:center;align-items:center;padding:14px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:#10162b;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:14px;font-weight:800}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}
+.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
 .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}.btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}.btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}
+.btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}
+.btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}
+.btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}
+
 .live-mode .hide-on-live{display:none!important}
-.live-mode .stage{padding:10px;justify-content:center}
+.live-mode .stage.active{padding:10px;justify-content:center}
 .live-mode .ice-canvas{height:72vh;min-height:350px}
 </style>
 </head>
 <body>
 <div id="app" class="app-shell">
-<header class="topbar">
- <div class="brand-box"><div id="uiTitle" class="brand-title">ORXAN LIVE GAMES</div><div id="uiSub" class="brand-sub">Otaq: ORXAN01 • 4K Buz Arenası</div></div>
- <div class="top-actions">
-  <button id="btnOpenConnect" class="btn-connect" onclick="openModal('connectModal')"><span class="dot"></span><span id="connLabel">Qoşul</span></button>
-  <button class="hide-on-live" onclick="openModal('settingsModal')">⚙ Ayar</button>
-  <button id="btnSound" class="hide-on-live" onclick="toggleSound()">🔊</button>
-  <button id="btnLiveMode" onclick="toggleLiveMode()">📺 Yayın</button>
+ <header class="topbar">
+  <div class="brand-box">
+   <div id="uiTitle" class="brand-title">ORXAN LIVE GAMES</div>
+   <div id="uiSub" class="brand-sub">Qara Giriş • Canlıya Qoşul və Yeni Konsert</div>
+  </div>
+  <div class="top-actions">
+   <button id="btnOpenConnect" class="btn-tiktok" onclick="openModal('connectModal')">
+    <span class="dot"></span>
+    <span>🎵</span>
+    <span id="connLabel">Canlını Qoş</span>
+   </button>
+   <button id="btnBackLobby" class="hide-on-live" style="display:none" onclick="backToLobby()">↩ Giriş</button>
+   <button class="hide-on-live" onclick="openModal('settingsModal')">⚙ Ayar</button>
+   <button id="btnSound" class="hide-on-live" onclick="toggleSound()">🔊</button>
+   <button id="btnLiveMode" onclick="toggleLiveMode()">📺 Yayın</button>
+  </div>
+ </header>
+
+ <!-- Sayta girəndə açılan QARA arxa fonlu giriş ekranı -->
+ <section id="lobbyScreen" class="lobby-screen">
+  <div class="concert-panel">
+   <div class="concert-badge">🎤 SƏHNƏ PANELİ</div>
+   <h1 class="concert-title">Yeni Konsert</h1>
+   <p class="concert-desc">Oyuna daxil olmaq üçün aşağıdakı düyməyə bas. Oyun yükləndikdə arxa fon şəkli və səmada fişənglər görünəcək. TikTok bağlantısı üçün yuxarıdan <strong>Canlını Qoş</strong> düyməsini aç.</p>
+   <button class="btn-concert-enter" onclick="startNewConcert()">▶ Yeni Konsert — Oyuna Gir</button>
+  </div>
+ </section>
+
+ <!-- Oyun yüklənmə paneli -->
+ <section id="loadingPanel" class="loading-panel">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size:14px;font-weight:800;color:#e0f2fe">Yeni Konsert yüklənir...</div>
+  <div class="loading-bar-wrap">
+   <div id="loadingBarFill" class="loading-bar-fill"></div>
+  </div>
+ </section>
+
+ <!-- Oyun səhnəsi -->
+ <main id="gameStage" class="stage">
+  <section id="game-ice" class="arena-card">
+   <div class="ice-target-wrap">
+    <div class="ice-target-top"><span id="iceTargetLabel">Target: 0 / 5,000</span><span id="iceCountLabel">Oyunçu: 0</span></div>
+    <div class="ice-target-bar"><div id="iceTargetFill" class="ice-target-fill"></div></div>
+   </div>
+   <canvas id="iceCanvas" class="ice-canvas" width="400" height="440"></canvas>
+  </section>
+
+  <section class="guide-card hide-on-live">
+   <div class="guide-title"><span>🎁 Yeni Konsert — Hədiyyələr Nə İşə Yarayır?</span><span style="font-size:10px;color:#93c5fd">KONSER ARENASI</span></div>
+   <div id="giftGuideList" class="gift-list"></div>
+  </section>
+
+  <div class="log-box hide-on-live" id="eventLog">Yeni Konsert hazırdır. Arxa fon şəkli və fişəng effektləri aktivdir.</div>
+ </main>
+</div>
+
+<!-- TikTok əlavə qoşulma paneli -->
+<div id="connectModal" class="modal-backdrop" onclick="backdropClose(event,'connectModal')">
+ <div class="modal-card">
+  <div class="modal-top">
+   <div class="modal-title">🎵 TikTok Canlı Bağlantı Paneli</div>
+   <button onclick="closeModal('connectModal')">✕</button>
+  </div>
+  <div>
+   <label>TikTok Adını Yaz (@username)</label>
+   <input id="inpUsername" type="text" placeholder="@o_r_x_a_n49">
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)">
+   <input id="chkAutoRetry" type="checkbox" checked style="width:auto">
+   <label for="chkAutoRetry" style="margin:0;color:var(--text)">Xəta olduqda 5 saniyədən bir avtomatik yenidən yoxla</label>
+  </div>
+  <div class="grid-2">
+   <button class="btn-green" onclick="connectSocket()">▶ Canlıya Qoşul</button>
+   <button class="btn-red" onclick="disconnectSocket()">■ Dayandır</button>
+  </div>
+  <div>
+   <label>Son Siqnallar / Jurnal</label>
+   <div id="connLog" class="log-box">TikTok adını yazıb "Canlıya Qoşul" düyməsinə bas.</div>
+  </div>
  </div>
-</header>
-<main class="stage">
-<section id="game-ice" class="arena-card">
- <div class="ice-target-wrap">
-  <div class="ice-target-top"><span id="iceTargetLabel">Target: 0 / 5,000</span><span id="iceCountLabel">Oyunçu: 0</span></div>
-  <div class="ice-target-bar"><div id="iceTargetFill" class="ice-target-fill"></div></div>
+</div>
+
+<!-- Ayarlar paneli -->
+<div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')">
+ <div class="modal-card">
+  <div class="modal-top">
+   <div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div>
+   <button onclick="closeModal('settingsModal')">✕</button>
+  </div>
+  <div><label>Yayın / Kanal Başlığı</label><input id="inpTitle"></div>
+  <div class="grid-2">
+   <div><label>Otaq Kodu</label><input id="inpRoom"></div>
+   <div><label>Gül Gücü (+Xal)</label><input id="inpRose" type="number" min="1"></div>
+  </div>
+  <div class="grid-2">
+   <div><label>Kalp Gücü (+Xal)</label><input id="inpHeart" type="number" min="1"></div>
+   <div><label>Donut Gücü (+Xal)</label><input id="inpDonut" type="number" min="1"></div>
+  </div>
+  <div><label>Oyun Arxa Fon Şəkli (URL / Fayl)</label><input id="inpBgUrl" type="text" placeholder="./file_00000000adc0824697f354.jpg"></div>
+  <div><label>Və ya Cihazdan Şəkil Seç</label><input id="inpBgFile" type="file" accept="image/*" onchange="handleBgFileSelect(event)"></div>
+  <button class="btn-red" onclick="clearBgImage()">🗑 Arxa Fon Şəklini Sil</button>
+  <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button>
+  <div><label>Paylaşılan Link</label><div id="shareLinkBox" class="link-preview"></div></div>
+  <button class="btn-blue" onclick="copyShareLink()">📋 Linki Kopyala</button>
  </div>
- <canvas id="iceCanvas" class="ice-canvas" width="400" height="420"></canvas>
-</section>
-
-<section class="guide-card hide-on-live">
- <div class="guide-title"><span>🎁 4K Buz Arenası — Hədiyyələr Nə İşə Yarayır?</span><span style="font-size:10px;color:#93c5fd">BUZ ARENA</span></div>
- <div id="giftGuideList" class="gift-list"></div>
-</section>
-
-<div class="log-box hide-on-live" id="eventLog">4K Buz Arenası hazırdır. Bağlantı qurulduqda izləyici hərəkətləri və hədiyyələr burada görünəcək.</div>
-</main></div>
-
-<div id="connectModal" class="modal-backdrop" onclick="backdropClose(event,'connectModal')"><div class="modal-card">
- <div class="modal-top"><div class="modal-title">📡 TikTok Live Bağlantı Mərkəzi</div><button onclick="closeModal('connectModal')">✕</button></div>
- <div><label>TikTok İstifadəçi Adı (@username)</label><input id="inpUsername" type="text" placeholder="@o_r_x_a_n49"></div>
- <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><input id="chkAutoRetry" type="checkbox" checked style="width:auto"><label for="chkAutoRetry" style="margin:0;color:var(--text)">Xəta olduqda 5 saniyədən bir avtomatik yenidən yoxla</label></div>
- <div class="grid-2"><button class="btn-green" onclick="connectSocket()">▶ Qoşul</button><button class="btn-red" onclick="disconnectSocket()">■ Bağlantını Dayandır</button></div>
- <div class="guide-card" style="padding:8px;border-radius:10px;font-size:11px;color:var(--muted)">Bağlantı Cloudflare Worker vasitəsilə təhlükəsiz JWT token alaraq TikTools WebSocket-ə qoşulur.</div>
- <div><label>Son Siqnallar / Jurnal</label><div id="connLog" class="log-box">Hələ bağlantı cəhdi edilməyib.</div></div>
-</div></div>
-
-<div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')"><div class="modal-card">
- <div class="modal-top"><div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div><button onclick="closeModal('settingsModal')">✕</button></div>
- <div><label>Yayın / Kanal Başlığı</label><input id="inpTitle"></div>
- <div class="grid-2"><div><label>Otaq Kodu</label><input id="inpRoom"></div><div><label>Gül Gücü (+Xal)</label><input id="inpRose" type="number" min="1"></div></div>
- <div class="grid-2"><div><label>Kalp Gücü (+Xal)</label><input id="inpHeart" type="number" min="1"></div><div><label>Donut Gücü (+Xal)</label><input id="inpDonut" type="number" min="1"></div></div>
- <div><label>Arxa Fon Şəkli (Link / URL)</label><input id="inpBgUrl" type="text" placeholder="./1796914519164.jpg"></div>
- <div><label>Və ya Cihazdan Şəkil Seç</label><input id="inpBgFile" type="file" accept="image/*" onchange="handleBgFileSelect(event)"></div>
- <button class="btn-red" onclick="clearBgImage()">🗑 Arxa Fon Şəklini Sil</button>
- <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button><div><label>Paylaşılan Link</label><div id="shareLinkBox" class="link-preview"></div></div><button class="btn-blue" onclick="copyShareLink()">📋 Linki Kopyala</button>
-</div></div>
+</div>
 
 <script>
 const WORKER_URL="https://summer-paper-124forxan-live-bridge.orxan1577.workers.dev";
-const LOCAL_BG_FILE="./1796914519164.jpg";
-const RAW_BG_FALLBACK="https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg";
-const DEFAULT_STATE={title:"ORXAN LIVE GAMES",room:"ORXAN01",username:"@o_r_x_a_n49",sound:true,autoRetry:true,bgUrl:LOCAL_BG_FILE,rules:{rose:15,heart:50,donut:180}};
-function readUrlParams(){const p=new URLSearchParams(location.search),num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};const savedBg=localStorage.getItem("orxan_ice_bg")||"";return{...DEFAULT_STATE,title:p.get("title")||DEFAULT_STATE.title,room:p.get("room")||DEFAULT_STATE.room,username:p.get("user")||DEFAULT_STATE.username,bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}}}
+const BG_CANDIDATES=[
+ "./file_00000000adc0824697f354.jpg",
+ "./file_00000000adc0824697f354.png",
+ "./1796914519164.jpg",
+ "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg"
+];
+const DEFAULT_STATE={
+ title:"ORXAN LIVE GAMES",
+ room:"ORXAN01",
+ username:"@o_r_x_a_n49",
+ sound:true,
+ autoRetry:true,
+ bgUrl:BG_CANDIDATES[0],
+ rules:{rose:15,heart:50,donut:180}
+};
+
+function readUrlParams(){
+ const p=new URLSearchParams(location.search);
+ const num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};
+ const savedBg=localStorage.getItem("orxan_ice_bg")||"";
+ return{
+  ...DEFAULT_STATE,
+  title:p.get("title")||DEFAULT_STATE.title,
+  room:p.get("room")||DEFAULT_STATE.room,
+  username:p.get("user")||DEFAULT_STATE.username,
+  bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,
+  rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}
+ };
+}
+
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
+let isGameActive=false,lastAmbientFireworkAt=0;
 let gameData={
  iceTarget:0,iceGoal:5000,icePlayers:[],fireworks:[],thrownClothes:[],houseEvent:null
 };
-let arenaView={w:360,h:420,dpr:1};
+let arenaView={w:360,h:440,dpr:1};
 let customBgImg=null;
+
 const MAX_ICE_PLAYERS=26;
-const snowFlakes=Array.from({length:52},(_,i)=>({x:(i*41)%400,y:(i*29)%420,r:1.1+(i%4)*.65,s:.42+(i%4)*.22,d:((i%5)-2)*.15}));
+const snowFlakes=Array.from({length:52},(_,i)=>({x:(i*41)%400,y:(i*29)%440,r:1.1+(i%4)*.65,s:.42+(i%4)*.22,d:((i%5)-2)*.15}));
 const stars=Array.from({length:30},(_,i)=>({x:(i*53)%400,y:(i*19)%145,r:.8+(i%2)*.7,ph:i*.7}));
-const stringLights=Array.from({length:46},(_,i)=>({t:i/45,col:["#ef4444","#22c55e","#facc15"][i%3],ph:i*.52}));
 
 const FEMALE_NAME_PARTS=["aylin","aygun","aygün","nigar","leyla","sevin","sevinc","sevil","narmin","nərmin","zeyneb","zeynəb","fatima","fatimə","gulay","gülay","gunay","günay","aisha","aysha","aysel","aysu","banu","denis","fidan","gular","gülər","xanim","xanım","qiz","qız","queen","lady","girl","lola","maya","nisa","sara","tamar","zara"];
 const MALE_NAME_PARTS=["orxan","elvin","tural","kamran","murad","rashad","rəşad","samir","farid","fərid","anvar","ənvar","ilkin","emil","nurlan","vuqar","vüqar","ali","əli","huseyn","hüseyn","hasan","həsən","oglan","oğlan","boy","king","lord","usta","bey","bəy","mamed","məmməd","rasim","namiq","sahil"];
@@ -110,22 +363,27 @@ function applyBackgroundImage(src){
   if(shell)shell.style.backgroundImage="";
   return;
  }
- if(shell){
-  shell.style.backgroundImage=`linear-gradient(180deg,rgba(11,16,33,.55),rgba(7,9,18,.65)),url("${clean.replaceAll('"','')}")`;
+ if(shell && isGameActive){
+  shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.65),rgba(5,7,14,.78)),url("${clean.replaceAll('"','')}")`;
  }
- const loadImg=(url,tryFallback)=>{
+ const candidates=clean.startsWith("data:")||clean.startsWith("http")
+  ?[clean,...BG_CANDIDATES]
+  :[clean,...BG_CANDIDATES.filter(u=>u!==clean)];
+
+ const tryList=(idx)=>{
+  if(idx>=candidates.length){customBgImg=null;return;}
+  const url=candidates[idx];
   const img=new Image();
-  img.onload=()=>{customBgImg=img};
-  img.onerror=()=>{
-   if(tryFallback && url!==RAW_BG_FALLBACK){
-    loadImg(RAW_BG_FALLBACK,false);
-   }else{
-    customBgImg=null;
+  img.onload=()=>{
+   customBgImg=img;
+   if(shell && isGameActive){
+    shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.62),rgba(5,7,14,.75)),url("${url.replaceAll('"','')}")`;
    }
   };
+  img.onerror=()=>tryList(idx+1);
   img.src=url;
  };
- loadImg(clean,clean===LOCAL_BG_FILE);
+ tryList(0);
 }
 
 function handleBgFileSelect(ev){
@@ -150,6 +408,48 @@ function clearBgImage(){
  logEvent("Arxa fon şəkli silindi.");
 }
 
+function startNewConcert(){
+ const lobby=document.getElementById("lobbyScreen");
+ const loading=document.getElementById("loadingPanel");
+ const stage=document.getElementById("gameStage");
+ const fill=document.getElementById("loadingBarFill");
+ const backBtn=document.getElementById("btnBackLobby");
+
+ lobby.classList.add("hidden");
+ stage.classList.remove("active");
+ loading.classList.add("active");
+ fill.style.width="15%";
+
+ setTimeout(()=>{fill.style.width="58%";},220);
+ setTimeout(()=>{
+  fill.style.width="100%";
+  isGameActive=true;
+  document.getElementById("app").classList.add("in-game");
+  document.getElementById("uiSub").textContent=`Otaq: ${state.room} • Yeni Konsert`;
+  if(backBtn)backBtn.style.display="inline-block";
+  applyBackgroundImage(state.bgUrl||BG_CANDIDATES[0]);
+  spawnFireworks(4000,2);
+  lastAmbientFireworkAt=Date.now();
+  setTimeout(()=>{
+   loading.classList.remove("active");
+   stage.classList.add("active");
+   resizeIceCanvas();
+   logEvent("🎤 Yeni Konsert yükləndi — arxa fon şəkli və fişənglər aktivdir!");
+  },180);
+ },550);
+}
+
+function backToLobby(){
+ isGameActive=false;
+ document.getElementById("app").classList.remove("in-game");
+ document.getElementById("app").style.backgroundImage="";
+ document.getElementById("gameStage").classList.remove("active");
+ document.getElementById("loadingPanel").classList.remove("active");
+ document.getElementById("lobbyScreen").classList.remove("hidden");
+ document.getElementById("btnBackLobby").style.display="none";
+ document.getElementById("uiSub").textContent="Qara Giriş • Canlıya Qoşul və Yeni Konsert";
+}
+
 function detectGender(rawUser,extraText=""){
  const s=`${String(rawUser||"")} ${String(extraText||"")}`.toLowerCase();
  if(/[👩👧👸💃💄💅]|\b(qiz|qız|xanim|xanım|baci|bacı|girl|lady|queen|woman)\b/.test(s))return"female";
@@ -167,7 +467,7 @@ function resizeIceCanvas(){
  if(!canvas)return;
  const rect=canvas.getBoundingClientRect();
  const w=Math.max(280,Math.floor(rect.width||canvas.parentElement?.clientWidth||360));
- const h=Math.max(280,Math.floor(rect.height||420));
+ const h=Math.max(280,Math.floor(rect.height||440));
  const dpr=Math.min(4,Math.max(1,window.devicePixelRatio||1));
  const targetPxW=Math.round(w*dpr),targetPxH=Math.round(h*dpr);
  if(canvas.width!==targetPxW||canvas.height!==targetPxH||arenaView.w!==w||arenaView.h!==h){
@@ -202,11 +502,11 @@ function renderGiftGuide(){
  const listEl=document.getElementById("giftGuideList");
  if(!listEl)return;
  const items=[
-  ["Gül (Qızıl gül)",`Şaxta Baba və ya Qar Qızı 3 saniyə açıq-aydın əl çalır, Target +${state.rules.rose} artır.`],
-  ["Ürək reaksiyası",`İzləyici dayanacaqdakı maralın yanına gedir, minib 5 san sürür, yerində saxlayıb düşür.`],
+  ["Gül (Qızıl gül)",`Şaxta Baba və ya Qar Qızı 3 saniyə əl çalır, Target +${state.rules.rose} artır.`],
+  ["Ürək reaksiyası",`İzləyici maralın yanına gedir, minib 5 san sürür, yerində saxlayıb düşür.`],
   ["6 Jetonluq Hədiyyə",`Səmada 4 saniyə rəngli fişəng partlayışları görünür və Target artır.`],
-  ["30 Jetonluq Hədiyyə",`İzləyici cütlüklə yavaş-yavaş evə girir, pəncərədən paltarlar atılır, 6 saniyə sonra çıxır.`],
-  ["Digər Hədiyyələr",`Dayanacaqdakı marala minib 5 saniyə sürür, yenə yerində saxlayıb düşür və Target artır.`]
+  ["30 Jetonluq Hədiyyə",`İzləyici cütlüklə evə girir, pəncərədən paltarlar atılır, 6 saniyə sonra çıxır.`],
+  ["Digər Hədiyyələr",`Dayanacaqdakı marala minib 5 saniyə sürür, yerində saxlayıb düşür və Target artır.`]
  ];
  listEl.innerHTML=items.map(([k,v])=>`<div class="gift-row"><span class="gift-tag">${escapeHtml(k)}</span><span>${escapeHtml(v)}</span></div>`).join("");
 }
@@ -221,24 +521,12 @@ function ensureIcePlayer(rawUser,extraText="",forcedGender=null){
   const angle=Math.random()*Math.PI*2,rad=.2+.62*Math.random();
   const gender=forcedGender||detectGender(name,extraText);
   p={
-   name,
-   gender,
-   phase:Math.random()*Math.PI*2,
-   x:cx+Math.cos(angle)*rx*rad,
-   y:cy+Math.sin(angle)*ry*rad,
-   vx:(Math.random()-.5)*1.05,
-   vy:(Math.random()-.5)*.68,
-   scale:.74,
-   bubble:"",
-   bubbleUntil:0,
-   boostUntil:0,
-   clapUntil:0,
-   deerMission:null,
-   walkToHouse:false,
-   startX:0,startY:0,
-   targetX:0,targetY:0,
-   walkStartAt:0,walkDuration:1800,
-   hiddenInHouse:false
+   name,gender,phase:Math.random()*Math.PI*2,
+   x:cx+Math.cos(angle)*rx*rad,y:cy+Math.sin(angle)*ry*rad,
+   vx:(Math.random()-.5)*1.05,vy:(Math.random()-.5)*.68,
+   scale:.74,bubble:"",bubbleUntil:0,boostUntil:0,clapUntil:0,
+   deerMission:null,walkToHouse:false,startX:0,startY:0,
+   targetX:0,targetY:0,walkStartAt:0,walkDuration:1800,hiddenInHouse:false
   };
   gameData.icePlayers.push(p);
  }else if(forcedGender){
@@ -260,40 +548,36 @@ function startDeerRideMission(p,labelText){
  const {cx,cy,rx,ry,parkAngle,parkX,parkY}=getArenaGeom();
  const now=Date.now();
  for(const other of gameData.icePlayers){
-  if(other!==p && other.deerMission){
-   other.deerMission=null;
-  }
+  if(other!==p && other.deerMission)other.deerMission=null;
  }
- p.walkToHouse=false;
- p.hiddenInHouse=false;
+ p.walkToHouse=false;p.hiddenInHouse=false;
  p.deerMission={
-  phase:"toDeer",
-  startAt:now,
-  walkToDur:1150,
-  rideDur:5000,
-  walkBackDur:1150,
-  fromX:p.x,
-  fromY:p.y,
-  parkAngle,
-  parkX,
-  parkY,
-  backX:cx+(Math.random()-.5)*rx*.7,
-  backY:cy+(Math.random()-.5)*ry*.7
+  phase:"toDeer",startAt:now,walkToDur:1150,rideDur:5000,walkBackDur:1150,
+  fromX:p.x,fromY:p.y,parkAngle,parkX,parkY,
+  backX:cx+(Math.random()-.5)*rx*.7,backY:cy+(Math.random()-.5)*ry*.7
  };
- p.bubble=labelText||"🦌 Marala gedir!";
- p.bubbleUntil=now+7500;
+ p.bubble=labelText||"🦌 Marala gedir!";p.bubbleUntil=now+7500;
  p.scale=Math.min(1.02,p.scale+.05);
 }
 
-function spawnFireworks(durationMs=4000){
+function spawnFireworks(durationMs=4000,burstCount=5){
  const now=Date.now(),endAt=now+durationMs,{w,horizonY}=getArenaGeom();
  const colors=["#ff4d6d","#ffd166","#06d6a0","#4cc9f0","#c77dff","#ff9f1c"];
- for(let b=0;b<5;b++){
-  const burstTime=now+b*720;
-  const bx=w*(.18+Math.random()*.64);
-  const by=Math.max(24,horizonY*(.22+Math.random()*.52));
+ for(let b=0;b<burstCount;b++){
+  const burstTime=now+b*650;
+  const bx=w*(.16+Math.random()*.68);
+  const by=Math.max(22,horizonY*(.18+Math.random()*.55));
   const col=colors[b%colors.length];
-  gameData.fireworks.push({spawnAt:burstTime,endAt:Math.min(endAt,burstTime+1350),bx,by,col,sparks:Array.from({length:20},(_,k)=>{const a=(k/20)*Math.PI*2;const sp=1.1+Math.random()*2.1;return{vx:Math.cos(a)*sp,vy:Math.sin(a)*sp}})});
+  gameData.fireworks.push({
+   spawnAt:burstTime,
+   endAt:Math.min(endAt,burstTime+1400),
+   bx,by,col,
+   sparks:Array.from({length:22},(_,k)=>{
+    const a=(k/22)*Math.PI*2;
+    const sp=1.15+Math.random()*2.2;
+    return{vx:Math.cos(a)*sp,vy:Math.sin(a)*sp};
+   })
+  });
  }
 }
 
@@ -307,14 +591,8 @@ function throwClothesFromHouse(houseX,houseY,nowMs,batch=1){
  ];
  for(const it of items){
   gameData.thrownClothes.push({
-   kind:it.kind,
-   x:houseX+it.dx,
-   y:houseY+it.dy,
-   vx:it.vx,
-   vy:it.vy,
-   rot:0,
-   vRot:(Math.random()-.5)*.12,
-   until:nowMs+5200
+   kind:it.kind,x:houseX+it.dx,y:houseY+it.dy,vx:it.vx,vy:it.vy,
+   rot:0,vRot:(Math.random()-.5)*.12,until:nowMs+5200
   });
  }
 }
@@ -341,14 +619,8 @@ function triggerHouseScene(rawUser,points=30){
  renderIceHud();
 
  gameData.houseEvent={
-  startAt:now,
-  throwAt1:now+2050,
-  throwAt2:now+3750,
-  exitAt:now+6000,
-  thrown1:false,
-  thrown2:false,
-  pName:p.name,
-  partnerName:partner.name
+  startAt:now,throwAt1:now+2050,throwAt2:now+3750,exitAt:now+6000,
+  thrown1:false,thrown2:false,pName:p.name,partnerName:partner.name
  };
  logEvent(`🏠 @${p.name} və @${partner.name} yavaş-yavaş evə girir — paltarlar pəncərədən atılır (6 san).`);
  setTimeout(()=>{
@@ -376,12 +648,9 @@ function handleIceGift(rawUser,giftName,diamonds,repeatCount,totalPoints){
  renderIceHud();
  beep(isThirtyCoins?720:isSixCoins?640:560,.08);
 
- if(isThirtyCoins){
-  triggerHouseScene(rawUser,totalPoints);
-  return;
- }
+ if(isThirtyCoins){triggerHouseScene(rawUser,totalPoints);return;}
  if(isSixCoins){
-  spawnFireworks(4000);
+  spawnFireworks(4000,6);
   p.bubble="🎆 Fişəng! +"+totalPoints;p.bubbleUntil=now+4000;
   p.boostUntil=now+2500;
   logEvent(`🎆 @${p.name} 6 jetonluq hədiyyə atdı — 4 san fişəng!`);
@@ -407,42 +676,6 @@ function renderIceHud(){
  document.getElementById("iceTargetFill").style.width=pct+"%";
  document.getElementById("iceTargetLabel").textContent=`Target: ${Math.round(gameData.iceTarget).toLocaleString()} / ${gameData.iceGoal.toLocaleString()}`;
  document.getElementById("iceCountLabel").textContent=`Oyunçu: ${gameData.icePlayers.length}/${MAX_ICE_PLAYERS}`;
-}
-
-function drawPineTree(ctx,x,y,scale,now=0,seed=0){
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- ctx.fillStyle="rgba(2,6,23,.28)";ctx.beginPath();ctx.ellipse(0,2,15,4.2,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#3b2618";ctx.fillRect(-3.2,-8,6.4,10);
- const tiers=[[0,-34,18,-10],[0,-48,14,-24],[0,-60,10,-36]];
- for(const [tx,ty,tw,by] of tiers){
-  ctx.fillStyle="#0f3d2e";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-tw,by);ctx.lineTo(tx+tw,by);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#f0f9ff";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-tw*.62,ty+(by-ty)*.52);ctx.lineTo(tx,ty+(by-ty)*.38);ctx.lineTo(tx+tw*.62,ty+(by-ty)*.52);ctx.closePath();ctx.fill();
- }
- const bulbs=[
-  [-9,-15,"#ef4444"],[8,-16,"#22c55e"],[0,-21,"#facc15"],
-  [-7,-29,"#22c55e"],[7,-30,"#ef4444"],[0,-41,"#facc15"]
- ];
- bulbs.forEach(([bx,by,col],idx)=>{
-  const on=Math.sin(now*.0085+idx*1.35+seed)>-.15;
-  ctx.fillStyle=on?col:"rgba(148,163,184,.35)";
-  ctx.beginPath();ctx.arc(bx,by,2.8,0,Math.PI*2);ctx.fill();
-  if(on){
-   ctx.fillStyle=col+"55";
-   ctx.beginPath();ctx.arc(bx,by,6.5,0,Math.PI*2);ctx.fill();
-  }
- });
- ctx.restore();
-}
-
-function drawSnowCabin(ctx,x,y,scale,now){
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- const pulse=.88+Math.sin(now*.003)*.12;
- ctx.fillStyle="#1e293b";ctx.fillRect(-34,-28,68,28);
- ctx.fillStyle="#f1f5f9";ctx.beginPath();ctx.moveTo(-42,-26);ctx.lineTo(0,-52);ctx.lineTo(42,-26);ctx.closePath();ctx.fill();
- ctx.fillStyle="#451a03";ctx.fillRect(-5,-14,10,14);
- ctx.fillStyle=`rgba(253,230,138,${pulse})`;ctx.fillRect(-23,-19,12,10);ctx.fillRect(11,-19,12,10);
- ctx.strokeStyle="#94a3b8";ctx.lineWidth=1.5;ctx.strokeRect(-23,-19,12,10);ctx.strokeRect(11,-19,12,10);
- ctx.restore();
 }
 
 function drawDeerStandMarker(ctx,x,y){
@@ -580,6 +813,7 @@ function drawThrownCloth(ctx,cl){
 }
 
 function stepIceArena(now=performance.now()){
+ if(!isGameActive){requestAnimationFrame(stepIceArena);return;}
  resizeIceCanvas();
  const canvas=document.getElementById("iceCanvas");if(!canvas)return;
  const ctx=canvas.getContext("2d"),{w,h,dpr}=arenaView;
@@ -587,6 +821,12 @@ function stepIceArena(now=performance.now()){
 
  const {horizonY,cx,cy,rx,ry,cabinX,cabinY,parkAngle,parkX,parkY}=getArenaGeom();
  const epoch=Date.now();
+
+ if(epoch-lastAmbientFireworkAt>2400){
+  spawnFireworks(2200,2);
+  lastAmbientFireworkAt=epoch;
+ }
+
  ctx.clearRect(0,0,w,h);
 
  if(gameData.houseEvent){
@@ -603,8 +843,6 @@ function stepIceArena(now=performance.now()){
   const scale=Math.max(w/customBgImg.width,h/customBgImg.height);
   const dw=customBgImg.width*scale,dh=customBgImg.height*scale;
   ctx.drawImage(customBgImg,(w-dw)/2,(h-dh)/2,dw,dh);
-  ctx.fillStyle="rgba(7,18,36,.16)";
-  ctx.fillRect(0,0,w,h);
   ctx.restore();
  }else{
   const sky=ctx.createLinearGradient(0,0,0,horizonY);
@@ -616,51 +854,9 @@ function stepIceArena(now=performance.now()){
    ctx.fillStyle=`rgba(248,250,252,${tw})`;
    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
   }
-  const aurora=ctx.createLinearGradient(0,10,w,horizonY*.8);
-  aurora.addColorStop(0,"rgba(56,189,248,.05)");aurora.addColorStop(.5,"rgba(45,212,191,.16)");aurora.addColorStop(1,"rgba(168,85,247,.07)");
-  ctx.fillStyle=aurora;ctx.fillRect(0,0,w,horizonY);
-
   const ground=ctx.createLinearGradient(0,horizonY,0,h);
   ground.addColorStop(0,"#cbd5e1");ground.addColorStop(.35,"#e2e8f0");ground.addColorStop(1,"#94a3b8");
   ctx.fillStyle=ground;ctx.fillRect(0,horizonY,w,h-horizonY);
- }
-
- drawSnowCabin(ctx,cabinX,cabinY,Math.min(1.02,w/390),now);
- drawPineTree(ctx,w*.09,horizonY+6,.58,now,0.2);
- drawPineTree(ctx,w*.91,horizonY+6,.58,now,1.1);
- drawPineTree(ctx,w*.06,cy-ry*.45,.72,now,2.0);
- drawPineTree(ctx,w*.94,cy-ry*.45,.72,now,2.9);
- drawPineTree(ctx,w*.07,cy+ry*.35,.86,now,3.8);
- drawPineTree(ctx,w*.93,cy+ry*.35,.86,now,4.7);
-
- ctx.save();
- ctx.beginPath();ctx.ellipse(cx,cy+9,rx+12,ry+10,0,0,Math.PI*2);
- ctx.fillStyle="rgba(15,23,42,.24)";ctx.fill();
-
- ctx.beginPath();ctx.ellipse(cx,cy+4,rx+4,ry+4,0,0,Math.PI*2);
- ctx.fillStyle="rgba(224,242,254,.48)";ctx.fill();
-
- ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
- const iceGrad=ctx.createRadialGradient(cx-rx*.2,cy-ry*.28,10,cx,cy,rx*1.05);
- iceGrad.addColorStop(0,"rgba(186,230,253,.42)");iceGrad.addColorStop(.52,"rgba(14,165,233,.32)");iceGrad.addColorStop(1,"rgba(3,105,161,.42)");
- ctx.fillStyle=iceGrad;ctx.fill();
- ctx.lineWidth=2.5;ctx.strokeStyle="rgba(240,249,255,.85)";ctx.stroke();
-
- ctx.fillStyle="rgba(255,255,255,.2)";
- ctx.beginPath();ctx.ellipse(cx-rx*.26,cy-ry*.18,rx*.28,ry*.16,-.22,0,Math.PI*2);ctx.fill();
- ctx.restore();
-
- for(const lg of stringLights){
-  const ang=Math.PI*.06+lg.t*Math.PI*.88;
-  const lx=cx+Math.cos(ang)*(rx+13);
-  const ly=cy+Math.sin(ang)*(ry+10);
-  const lit=Math.sin(now*.0085+lg.ph)>-.22;
-  ctx.fillStyle=lit?lg.col:"rgba(71,85,105,.32)";
-  ctx.beginPath();ctx.arc(lx,ly,3.4,0,Math.PI*2);ctx.fill();
-  if(lit){
-   ctx.fillStyle=lg.col+"55";
-   ctx.beginPath();ctx.arc(lx,ly,8.5,0,Math.PI*2);ctx.fill();
-  }
  }
 
  drawDeerStandMarker(ctx,parkX,parkY);
@@ -698,25 +894,16 @@ function stepIceArena(now=performance.now()){
     const ease=prog*prog*(3-2*prog);
     p.x=m.fromX+(parkX-10-m.fromX)*ease;
     p.y=m.fromY+(parkY-2-m.fromY)*ease;
-    if(prog>=1){
-     m.phase="riding";
-     m.rideStartAt=epoch;
-     p.bubble="🦌 Maralı sürür!";
-    }
+    if(prog>=1){m.phase="riding";m.rideStartAt=epoch;p.bubble="🦌 Maralı sürür!";}
    }else if(m.phase==="riding"){
     const rideProg=Math.min(1,Math.max(0,(epoch-m.rideStartAt)/m.rideDur));
     const curAngle=m.parkAngle+rideProg*Math.PI*2;
     const dx=cx+Math.cos(curAngle)*(rx+18);
     const dy=cy+Math.sin(curAngle)*(ry+14);
     const dDir=-Math.sin(curAngle)>=0?1:-1;
-    p.x=dx-dDir*11;
-    p.y=dy-4;
-    ridingNow=true;
+    p.x=dx-dDir*11;p.y=dy-4;ridingNow=true;
     if(rideProg>=1){
-     m.phase="fromDeer";
-     m.backStartAt=epoch;
-     p.x=parkX-10;
-     p.y=parkY-2;
+     m.phase="fromDeer";m.backStartAt=epoch;p.x=parkX-10;p.y=parkY-2;
      p.bubble="🦌 Saxladı, düşdü!";
      logEvent(`🦌 @${p.name} maralı yerində saxlayıb düşdü.`);
     }
@@ -725,9 +912,7 @@ function stepIceArena(now=performance.now()){
     const ease=prog*prog*(3-2*prog);
     p.x=(parkX-10)+(m.backX-(parkX-10))*ease;
     p.y=(parkY-2)+(m.backY-(parkY-2))*ease;
-    if(prog>=1){
-     p.deerMission=null;
-    }
+    if(prog>=1)p.deerMission=null;
    }
   }else if(p.walkToHouse){
    const prog=Math.min(1,Math.max(0,(epoch-p.walkStartAt)/p.walkDuration));
@@ -792,13 +977,13 @@ function stepIceArena(now=performance.now()){
  for(const fw of gameData.fireworks){
   if(epoch<fw.spawnAt)continue;
   const age=(epoch-fw.spawnAt)/1000;
-  const alpha=Math.max(0,1-age/1.35);
+  const alpha=Math.max(0,1-age/1.4);
   ctx.save();ctx.globalAlpha=alpha;
   for(const sp of fw.sparks){
-   const sx=fw.bx+sp.vx*age*24;
-   const sy=fw.by+sp.vy*age*24+age*age*16;
+   const sx=fw.bx+sp.vx*age*26;
+   const sy=fw.by+sp.vy*age*26+age*age*16;
    ctx.fillStyle=fw.col;
-   ctx.beginPath();ctx.arc(sx,sy,2.5,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(sx,sy,2.6,0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
  }
@@ -814,21 +999,62 @@ function stepIceArena(now=performance.now()){
  requestAnimationFrame(stepIceArena);
 }
 
-function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • 4K Buz Arenası`;document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";applyBackgroundImage(state.bgUrl);renderIceHud();renderGiftGuide();resizeIceCanvas();fillFormInputs()}
+function renderAll(){
+ document.getElementById("uiTitle").textContent=state.title;
+ document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";
+ applyBackgroundImage(state.bgUrl);
+ renderIceHud();
+ renderGiftGuide();
+ resizeIceCanvas();
+ fillFormInputs();
+}
 
-function toggleSound(){state.sound=!state.sound;renderAll()}function toggleLiveMode(){document.getElementById("app").classList.toggle("live-mode");setTimeout(resizeIceCanvas,60)}
-function openModal(id){fillFormInputs();document.getElementById(id).classList.add("open")}function closeModal(id){document.getElementById(id).classList.remove("open")}function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
-function saveSettingsAndLink(){state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;const bgVal=document.getElementById("inpBgUrl").value.trim();if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}applyBackgroundImage(bgVal);const n=(id,d)=>{const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>0?Math.round(v):d};for(const k of ["rose","heart","donut"])state.rules[k]=n("inp"+k[0].toUpperCase()+k.slice(1),DEFAULT_STATE.rules[k]);history.replaceState({},"",buildShareUrl());renderAll();logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.")}
-async function copyShareLink(){const link=buildShareUrl();document.getElementById("shareLinkBox").textContent=link;try{await navigator.clipboard.writeText(link);alert("Link kopyalandı!")}catch(e){prompt("Linki kopyala:",link)}}
-function setConnBadge(mode,label){const b=document.getElementById("btnOpenConnect");b.classList.remove("live","err");if(mode)b.classList.add(mode);document.getElementById("connLabel").textContent=label}
+function toggleSound(){state.sound=!state.sound;renderAll()}
+function toggleLiveMode(){document.getElementById("app").classList.toggle("live-mode");setTimeout(resizeIceCanvas,60)}
+function openModal(id){fillFormInputs();document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+
+function saveSettingsAndLink(){
+ state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;
+ state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;
+ const bgVal=document.getElementById("inpBgUrl").value.trim();
+ if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}
+ applyBackgroundImage(bgVal);
+ const n=(id,d)=>{const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>0?Math.round(v):d};
+ for(const k of ["rose","heart","donut"])state.rules[k]=n("inp"+k[0].toUpperCase()+k.slice(1),DEFAULT_STATE.rules[k]);
+ history.replaceState({},"",buildShareUrl());
+ renderAll();
+ logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.");
+}
+
+async function copyShareLink(){
+ const link=buildShareUrl();
+ document.getElementById("shareLinkBox").textContent=link;
+ try{await navigator.clipboard.writeText(link);alert("Link kopyalandı!")}catch(e){prompt("Linki kopyala:",link)}
+}
+
+function setConnBadge(mode,label){
+ const b=document.getElementById("btnOpenConnect");
+ b.classList.remove("live","err");
+ if(mode)b.classList.add(mode);
+ document.getElementById("connLabel").textContent=label;
+}
 function clearRetryTimer(){if(retryTimer){clearTimeout(retryTimer);retryTimer=null}}
-function scheduleRetry(){clearRetryTimer();if(!document.getElementById("chkAutoRetry").checked||manualDisconnect)return;retryTimer=setTimeout(()=>{if(!manualDisconnect){logConn("5 saniyə sonra yenidən qoşulma cəhdi...");connectSocket(true)}},5000)}
+function scheduleRetry(){
+ clearRetryTimer();
+ if(!document.getElementById("chkAutoRetry").checked||manualDisconnect)return;
+ retryTimer=setTimeout(()=>{if(!manualDisconnect){logConn("5 saniyə sonra yenidən qoşulma cəhdi...");connectSocket(true)}},5000);
+}
 function getUser(data){return data?.user?.uniqueId||data?.user?.nickname||data?.user?.username||data?.uniqueId||data?.username||"unknown"}
 function getExtraProfileHint(data){return `${data?.user?.nickname||""} ${data?.user?.gender||""}`}
 
 async function connectSocket(isRetry=false){
- manualDisconnect=false;clearRetryTimer();const gen=++connectionGeneration;if(socket){try{socket.close()}catch(e){}socket=null}
- const raw=document.getElementById("inpUsername").value.trim()||state.username;const username=raw.replace(/^@/,"");state.username="@"+username;state.autoRetry=document.getElementById("chkAutoRetry").checked;
+ manualDisconnect=false;clearRetryTimer();const gen=++connectionGeneration;
+ if(socket){try{socket.close()}catch(e){}socket=null}
+ const raw=document.getElementById("inpUsername").value.trim()||state.username;
+ const username=raw.replace(/^@/,"");state.username="@"+username;
+ state.autoRetry=document.getElementById("chkAutoRetry").checked;
  if(!/^[a-zA-Z0-9._]{2,24}$/.test(username)){setConnBadge("err","Ad xətası");logConn("TikTok istifadəçi adı düzgün deyil.");return}
  if(!bridgePin){bridgePin=prompt("Cloudflare Worker PIN kodunu daxil et:")||""}
  if(!bridgePin){setConnBadge("err","PIN lazımdır");logConn("PIN daxil edilmədi.");return}
@@ -851,28 +1077,35 @@ async function connectSocket(isRetry=false){
     const user=getUser(d);
     ensureIcePlayer(user,`${profileHint} ${rawText}`);
     setIceBubble(user,rawText,false,0);
-    return
+    return;
    }
    if(event==="gift"){
     const user=getUser(d);ensureIcePlayer(user,profileHint);
     if(d.repeatEnd===false)return;
-    const gift=String(d.giftName||d.gift?.name||"Hədiyyə").toLowerCase();const diamonds=Number(d.diamondCount||d.gift?.diamondCount||0);let points=state.rules.rose;
+    const gift=String(d.giftName||d.gift?.name||"Hədiyyə").toLowerCase();
+    const diamonds=Number(d.diamondCount||d.gift?.diamondCount||0);
+    let points=state.rules.rose;
     if(gift.includes("heart")||gift.includes("finger")||gift.includes("kalp"))points=state.rules.heart;
     else if(gift.includes("donut")||gift.includes("doughnut"))points=state.rules.donut;
     else if(diamonds>0)points=diamonds;
     const repeat=Math.max(1,Number(d.repeatCount||1));points*=repeat;
     handleIceGift(user,gift,diamonds,repeat,points);
-    logEvent("@"+user+" • "+gift+" • +"+points);return
+    logEvent("@"+user+" • "+gift+" • +"+points);return;
    }
    if(event==="like"){const u=getUser(d);ensureIcePlayer(u,profileHint);setIceBubble(u,"❤️",false,0);logEvent("❤️ Like: @"+u);return}
    if(event==="follow"||event==="member"){const u=getUser(d);ensureIcePlayer(u,profileHint);setIceBubble(u,"Salam! 👋",false,0);logEvent("➕ Yeni izləyici: @"+u);return}
    if(event==="share"){const u=getUser(d);ensureIcePlayer(u,profileHint);setIceBubble(u,"Paylaşdı!",true,0);logEvent("📤 Paylaşım: @"+u);return}
   };
   ws.onerror=()=>{if(gen!==connectionGeneration)return;setConnBadge("err","Xəta");logConn("WebSocket bağlantı xətası.")};
-  ws.onclose=()=>{if(gen!==connectionGeneration)return;socket=null;setConnBadge("","Bağlandı");logConn("WebSocket bağlantısı bağlandı.");if(!manualDisconnect)scheduleRetry()};
+  ws.onclose=()=>{if(gen!==connectionGeneration)return;socket=null;setConnBadge("","Canlını Qoş");logConn("WebSocket bağlantısı bağlandı.");if(!manualDisconnect)scheduleRetry()};
  }catch(err){if(gen!==connectionGeneration)return;setConnBadge("err","Xəta");logConn("XƏTA: "+err.message);if(!manualDisconnect)scheduleRetry()}
 }
-function disconnectSocket(){manualDisconnect=true;connectionGeneration++;clearRetryTimer();if(socket){try{socket.close()}catch(e){}socket=null}bridgePin="";setConnBadge("","Qoşul");logConn("Bağlantı dayandırıldı.")}
+
+function disconnectSocket(){
+ manualDisconnect=true;connectionGeneration++;clearRetryTimer();
+ if(socket){try{socket.close()}catch(e){}socket=null}
+ bridgePin="";setConnBadge("","Canlını Qoş");logConn("Bağlantı dayandırıldı.");
+}
 
 renderAll();
 requestAnimationFrame(stepIceArena);
