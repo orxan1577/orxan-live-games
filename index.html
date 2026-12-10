@@ -26,7 +26,6 @@ html,body{
  min-height:100vh;width:100%;overflow-x:hidden;
 }
 
-/* Saytın özünə girəndə tam qara fon */
 .app-shell{
  width:100%;max-width:100%;min-height:100vh;
  background:#05060b;
@@ -77,7 +76,6 @@ button:active{transform:scale(.96)}
 .btn-tiktok.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
 .btn-tiktok.err .dot{background:var(--red)}
 
-/* Qara giriş ekranı və Yeni Konsert paneli */
 .lobby-screen{
  flex:1;
  background:#05060b;
@@ -116,7 +114,6 @@ button:active{transform:scale(.96)}
  color:#fff;
 }
 
-/* Oyun yüklənmə paneli */
 .loading-panel{
  flex:1;
  background:#05060b;
@@ -147,7 +144,6 @@ button:active{transform:scale(.96)}
  transition:width .25s ease;
 }
 
-/* Oyun ekranı */
 .stage{
  padding:12px;display:none;flex-direction:column;gap:10px;width:100%;flex:1;
 }
@@ -218,7 +214,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   </div>
  </header>
 
- <!-- Sayta girəndə açılan QARA arxa fonlu giriş ekranı -->
  <section id="lobbyScreen" class="lobby-screen">
   <div class="concert-panel">
    <div class="concert-badge">🎤 SƏHNƏ PANELİ</div>
@@ -228,7 +223,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   </div>
  </section>
 
- <!-- Oyun yüklənmə paneli -->
  <section id="loadingPanel" class="loading-panel">
   <div class="spinner"></div>
   <div id="loadingText" style="font-size:14px;font-weight:800;color:#e0f2fe">Yeni Konsert yüklənir...</div>
@@ -237,7 +231,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   </div>
  </section>
 
- <!-- Oyun səhnəsi -->
  <main id="gameStage" class="stage">
   <section id="game-ice" class="arena-card">
    <div class="ice-target-wrap">
@@ -256,7 +249,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
  </main>
 </div>
 
-<!-- TikTok əlavə qoşulma paneli -->
 <div id="connectModal" class="modal-backdrop" onclick="backdropClose(event,'connectModal')">
  <div class="modal-card">
   <div class="modal-top">
@@ -282,7 +274,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
  </div>
 </div>
 
-<!-- Ayarlar paneli -->
 <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')">
  <div class="modal-card">
   <div class="modal-top">
@@ -312,6 +303,7 @@ const WORKER_URL="https://summer-paper-124forxan-live-bridge.orxan1577.workers.d
 const BG_CANDIDATES=[
  "./file_00000000adc0824697f354.jpg",
  "./file_00000000adc0824697f354.png",
+ "./file_00000000adc0824697f354.webp",
  "./1796914519164.jpg",
  "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg"
 ];
@@ -354,6 +346,11 @@ const stars=Array.from({length:30},(_,i)=>({x:(i*53)%400,y:(i*19)%145,r:.8+(i%2)
 const FEMALE_NAME_PARTS=["aylin","aygun","aygün","nigar","leyla","sevin","sevinc","sevil","narmin","nərmin","zeyneb","zeynəb","fatima","fatimə","gulay","gülay","gunay","günay","aisha","aysha","aysel","aysu","banu","denis","fidan","gular","gülər","xanim","xanım","qiz","qız","queen","lady","girl","lola","maya","nisa","sara","tamar","zara"];
 const MALE_NAME_PARTS=["orxan","elvin","tural","kamran","murad","rashad","rəşad","samir","farid","fərid","anvar","ənvar","ilkin","emil","nurlan","vuqar","vüqar","ali","əli","huseyn","hüseyn","hasan","həsən","oglan","oğlan","boy","king","lord","usta","bey","bəy","mamed","məmməd","rasim","namiq","sahil"];
 
+function withBust(url){
+ if(!url || url.startsWith("data:"))return url;
+ return url+(url.includes("?")?"&":"?")+"t="+Date.now();
+}
+
 function applyBackgroundImage(src){
  const clean=String(src||"").trim();
  state.bgUrl=clean;
@@ -363,25 +360,26 @@ function applyBackgroundImage(src){
   if(shell)shell.style.backgroundImage="";
   return;
  }
- if(shell && isGameActive){
-  shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.65),rgba(5,7,14,.78)),url("${clean.replaceAll('"','')}")`;
- }
  const candidates=clean.startsWith("data:")||clean.startsWith("http")
   ?[clean,...BG_CANDIDATES]
   :[clean,...BG_CANDIDATES.filter(u=>u!==clean)];
 
  const tryList=(idx)=>{
-  if(idx>=candidates.length){customBgImg=null;return;}
-  const url=candidates[idx];
+  if(idx>=candidates.length){
+   customBgImg=null;
+   logEvent("⚠ Arxa fon şəkli tapılmadı. Faylın dəqiq adını '⚙ Ayar' bölməsində yoxla.");
+   return;
+  }
+  const rawUrl=candidates[idx];
   const img=new Image();
   img.onload=()=>{
    customBgImg=img;
    if(shell && isGameActive){
-    shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.62),rgba(5,7,14,.75)),url("${url.replaceAll('"','')}")`;
+    shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.62),rgba(5,7,14,.75)),url("${rawUrl.replaceAll('"','')}")`;
    }
   };
   img.onerror=()=>tryList(idx+1);
-  img.src=url;
+  img.src=withBust(rawUrl);
  };
  tryList(0);
 }
@@ -428,7 +426,7 @@ function startNewConcert(){
   document.getElementById("uiSub").textContent=`Otaq: ${state.room} • Yeni Konsert`;
   if(backBtn)backBtn.style.display="inline-block";
   applyBackgroundImage(state.bgUrl||BG_CANDIDATES[0]);
-  spawnFireworks(4000,2);
+  spawnFireworks(4000,3);
   lastAmbientFireworkAt=Date.now();
   setTimeout(()=>{
    loading.classList.remove("active");
