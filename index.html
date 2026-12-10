@@ -33,7 +33,7 @@ html,body{
 }
 .app-shell.in-game{
  background-color:#071224;
- background-size:cover;
+ background-size:contain;
  background-position:center;
  background-repeat:no-repeat;
 }
@@ -314,6 +314,7 @@ function readUrlParams(){
 
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
 let isGameActive=false;
+const CAMERA_ZOOM=0.88;
 let gameData={
  iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null
 };
@@ -337,7 +338,7 @@ function paintShellBg(url){
  const shell=document.getElementById("app");
  if(!shell || !isGameActive)return;
  if(!url){shell.style.backgroundImage="";return;}
- shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.45),rgba(5,7,14,.58)),url("${url.replaceAll('"','')}")`;
+ shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,12,28,.35),rgba(5,9,20,.48)),url("${url.replaceAll('"','')}")`;
 }
 
 function applyBackgroundImage(preferredSrc=""){
@@ -830,18 +831,13 @@ function stepIceArena(now=performance.now()){
 
  ctx.clearRect(0,0,w,h);
 
- if(gameData.houseEvent){
-  if(!gameData.houseEvent.thrown1 && epoch>=gameData.houseEvent.throwAt1){
-   gameData.houseEvent.thrown1=true;throwClothesFromHouse(cabinX,cabinY,epoch,1);
-  }
-  if(!gameData.houseEvent.thrown2 && epoch>=gameData.houseEvent.throwAt2){
-   gameData.houseEvent.thrown2=true;throwClothesFromHouse(cabinX,cabinY,epoch,2);
-  }
- }
-
  if(customBgImg && customBgImg.complete && customBgImg.naturalWidth>0){
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,"#07142b");sky.addColorStop(.52,"#102d54");sky.addColorStop(1,"#cbd5e1");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+
   ctx.save();
-  const scale=Math.max(w/customBgImg.width,h/customBgImg.height);
+  const scale=Math.min(w/customBgImg.width,h/customBgImg.height);
   const dw=customBgImg.width*scale,dh=customBgImg.height*scale;
   ctx.drawImage(customBgImg,(w-dw)/2,(h-dh)/2,dw,dh);
   ctx.restore();
@@ -858,6 +854,20 @@ function stepIceArena(now=performance.now()){
   const ground=ctx.createLinearGradient(0,horizonY,0,h);
   ground.addColorStop(0,"#cbd5e1");ground.addColorStop(.35,"#e2e8f0");ground.addColorStop(1,"#94a3b8");
   ctx.fillStyle=ground;ctx.fillRect(0,horizonY,w,h-horizonY);
+ }
+
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.scale(CAMERA_ZOOM,CAMERA_ZOOM);
+ ctx.translate(-cx,-cy);
+
+ if(gameData.houseEvent){
+  if(!gameData.houseEvent.thrown1 && epoch>=gameData.houseEvent.throwAt1){
+   gameData.houseEvent.thrown1=true;throwClothesFromHouse(cabinX,cabinY,epoch,1);
+  }
+  if(!gameData.houseEvent.thrown2 && epoch>=gameData.houseEvent.throwAt2){
+   gameData.houseEvent.thrown2=true;throwClothesFromHouse(cabinX,cabinY,epoch,2);
+  }
  }
 
  drawDeerStandMarker(ctx,parkX,parkY);
@@ -973,6 +983,8 @@ function stepIceArena(now=performance.now()){
   if(cl.y>h-10){cl.y=h-10;cl.vy*=-.25;cl.vx*=.82}
   drawThrownCloth(ctx,cl);
  }
+
+ ctx.restore();
 
  ctx.fillStyle="rgba(255,255,255,.82)";
  for(const f of snowFlakes){
