@@ -32,8 +32,10 @@ html,body{
  display:flex;flex-direction:column;position:relative;
 }
 .app-shell.in-game{
- background:linear-gradient(180deg,rgba(7,10,20,.65),rgba(5,7,14,.78));
- background-size:cover;background-position:center;
+ background-color:#071224;
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
 }
 
 .topbar{
@@ -150,7 +152,7 @@ button:active{transform:scale(.96)}
 .stage.active{display:flex}
 
 .arena-card,.guide-card{
- background:rgba(14,19,36,.86);
+ background:rgba(14,19,36,.82);
  border:1px solid var(--border);
  border-radius:16px;padding:12px;
  box-shadow:0 10px 28px rgba(0,0,0,.35);
@@ -218,7 +220,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   <div class="concert-panel">
    <div class="concert-badge">🎤 SƏHNƏ PANELİ</div>
    <h1 class="concert-title">Yeni Konsert</h1>
-   <p class="concert-desc">Oyuna daxil olmaq üçün aşağıdakı düyməyə bas. Oyun yükləndikdə arxa fon şəkli və səmada fişənglər görünəcək. TikTok bağlantısı üçün yuxarıdan <strong>Canlını Qoş</strong> düyməsini aç.</p>
+   <p class="concert-desc">Oyuna daxil olmaq üçün aşağıdakı düyməyə bas. Oyun açılanda <strong>fon.png</strong> arxa fon şəkli və səmada fişənglər avtomatik görünəcək. TikTok bağlantısı üçün yuxarıdan <strong>Canlını Qoş</strong> düyməsini aç.</p>
    <button class="btn-concert-enter" onclick="startNewConcert()">▶ Yeni Konsert — Oyuna Gir</button>
   </div>
  </section>
@@ -300,10 +302,11 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 
 <script>
 const WORKER_URL="https://summer-paper-124forxan-live-bridge.orxan1577.workers.dev";
-const BG_CANDIDATES=[
+const AUTO_BG_SOURCES=[
  "./fon.png",
  "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/fon.png",
  "./File_00000000adc0824697f35479ae0e1cd2.png",
+ "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/File_00000000adc0824697f35479ae0e1cd2.png",
  "./1796914519164.jpg",
  "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg"
 ];
@@ -313,7 +316,7 @@ const DEFAULT_STATE={
  username:"@o_r_x_a_n49",
  sound:true,
  autoRetry:true,
- bgUrl:BG_CANDIDATES[0],
+ bgUrl:"./fon.png",
  rules:{rose:15,heart:50,donut:180}
 };
 
@@ -338,6 +341,7 @@ let gameData={
 };
 let arenaView={w:360,h:440,dpr:1};
 let customBgImg=null;
+let activeBgResolvedUrl="./fon.png";
 
 const MAX_ICE_PLAYERS=26;
 const snowFlakes=Array.from({length:52},(_,i)=>({x:(i*41)%400,y:(i*29)%440,r:1.1+(i%4)*.65,s:.42+(i%4)*.22,d:((i%5)-2)*.15}));
@@ -348,40 +352,42 @@ const MALE_NAME_PARTS=["orxan","elvin","tural","kamran","murad","rashad","rəşa
 
 function withBust(url){
  if(!url || url.startsWith("data:"))return url;
- return url+(url.includes("?")?"&":"?")+"t="+Date.now();
+ return url+(url.includes("?")?"&":"?")+"v="+Date.now();
 }
 
-function applyBackgroundImage(src){
- const clean=String(src||"").trim();
- state.bgUrl=clean;
+function paintShellBg(url){
  const shell=document.getElementById("app");
- if(!clean){
-  customBgImg=null;
-  if(shell)shell.style.backgroundImage="";
-  return;
- }
- const candidates=clean.startsWith("data:")||clean.startsWith("http")
-  ?[clean,...BG_CANDIDATES]
-  :[clean,...BG_CANDIDATES.filter(u=>u!==clean)];
+ if(!shell || !isGameActive)return;
+ if(!url){shell.style.backgroundImage="";return;}
+ shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.45),rgba(5,7,14,.58)),url("${url.replaceAll('"','')}")`;
+}
 
- const tryList=(idx)=>{
-  if(idx>=candidates.length){
+function applyBackgroundImage(preferredSrc=""){
+ const clean=String(preferredSrc||state.bgUrl||"").trim();
+ if(clean)state.bgUrl=clean;
+
+ const list=[];
+ if(clean)list.push(clean);
+ for(const src of AUTO_BG_SOURCES){
+  if(!list.includes(src))list.push(src);
+ }
+
+ const tryIndex=(idx)=>{
+  if(idx>=list.length){
    customBgImg=null;
-   logEvent("⚠ Arxa fon şəkli tapılmadı. Faylın adını 'fon.png' olaraq yoxla.");
    return;
   }
-  const rawUrl=candidates[idx];
+  const candidate=list[idx];
   const img=new Image();
   img.onload=()=>{
    customBgImg=img;
-   if(shell && isGameActive){
-    shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.62),rgba(5,7,14,.75)),url("${rawUrl.replaceAll('"','')}")`;
-   }
+   activeBgResolvedUrl=candidate;
+   paintShellBg(candidate);
   };
-  img.onerror=()=>tryList(idx+1);
-  img.src=withBust(rawUrl);
+  img.onerror=()=>tryIndex(idx+1);
+  img.src=withBust(candidate);
  };
- tryList(0);
+ tryIndex(0);
 }
 
 function handleBgFileSelect(ev){
@@ -402,8 +408,11 @@ function clearBgImage(){
  document.getElementById("inpBgUrl").value="";
  document.getElementById("inpBgFile").value="";
  try{localStorage.removeItem("orxan_ice_bg")}catch(e){}
- applyBackgroundImage("");
- logEvent("Arxa fon şəkli silindi.");
+ state.bgUrl="./fon.png";
+ customBgImg=null;
+ document.getElementById("app").style.backgroundImage="";
+ applyBackgroundImage("./fon.png");
+ logEvent("Arxa fon ayarı sıfırlandı, ./fon.png avtomatik rejimə qaytarıldı.");
 }
 
 function startNewConcert(){
@@ -416,25 +425,27 @@ function startNewConcert(){
  lobby.classList.add("hidden");
  stage.classList.remove("active");
  loading.classList.add("active");
- fill.style.width="15%";
+ fill.style.width="20%";
 
- setTimeout(()=>{fill.style.width="58%";},220);
+ applyBackgroundImage(state.bgUrl||"./fon.png");
+
+ setTimeout(()=>{fill.style.width="65%";},200);
  setTimeout(()=>{
   fill.style.width="100%";
   isGameActive=true;
   document.getElementById("app").classList.add("in-game");
   document.getElementById("uiSub").textContent=`Otaq: ${state.room} • Yeni Konsert`;
   if(backBtn)backBtn.style.display="inline-block";
-  applyBackgroundImage(state.bgUrl||BG_CANDIDATES[0]);
+  paintShellBg(activeBgResolvedUrl||state.bgUrl||"./fon.png");
   spawnFireworks(4000,3);
   lastAmbientFireworkAt=Date.now();
   setTimeout(()=>{
    loading.classList.remove("active");
    stage.classList.add("active");
    resizeIceCanvas();
-   logEvent("🎤 Yeni Konsert yükləndi — arxa fon şəkli və fişənglər aktivdir!");
-  },180);
- },550);
+   logEvent("🎤 Yeni Konsert yükləndi — arxa fon şəkli və fişənglər avtomatik aktivdir!");
+  },160);
+ },500);
 }
 
 function backToLobby(){
@@ -1016,7 +1027,7 @@ function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function saveSettingsAndLink(){
  state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;
  state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;
- const bgVal=document.getElementById("inpBgUrl").value.trim();
+ const bgVal=document.getElementById("inpBgUrl").value.trim()||"./fon.png";
  if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}
  applyBackgroundImage(bgVal);
  const n=(id,d)=>{const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>0?Math.round(v):d};
