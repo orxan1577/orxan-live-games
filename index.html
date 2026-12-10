@@ -7,29 +7,32 @@
 <style>
 :root{--bg:#070912;--panel:#11162a;--panel2:#171e38;--border:rgba(255,255,255,.1);--text:#f3f6ff;--muted:#9aa6c7;--blue:#2f80ed;--red:#eb3b5a;--green:#20bf6b;--gold:#f7b731;--cyan:#2bcbba;--purple:#8854d0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center}
-.app-shell{width:100%;max-width:440px;min-height:100vh;background:linear-gradient(180deg,#0b1021,#070912);display:flex;flex-direction:column;position:relative;border-inline:1px solid var(--border)}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;width:100%;overflow-x:hidden}
+.app-shell{width:100%;max-width:100%;min-height:100vh;background:linear-gradient(180deg,#0b1021,#070912);display:flex;flex-direction:column;position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:rgba(14,20,38,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
-.brand-box{min-width:0}.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-box{min-width:0;flex:1}.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
 button{border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:700;font-size:11px;padding:7px 9px;cursor:pointer;background:var(--panel2);transition:transform .1s,opacity .15s}button:active{transform:scale(.96)}
 .btn-connect{display:inline-flex;align-items:center;gap:5px;background:rgba(47,128,237,.18);border-color:rgba(47,128,237,.45)}.btn-connect.live{background:rgba(32,191,107,.22);border-color:rgba(32,191,107,.65);color:#9ff5c6}.btn-connect.err{background:rgba(235,59,90,.2);border-color:rgba(235,59,90,.55);color:#ff9eb0}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}.btn-connect.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}.btn-connect.err .dot{background:var(--red)}
-.game-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 10px;background:rgba(10,14,28,.85);border-bottom:1px solid var(--border)}.tab-btn{padding:7px 4px;font-size:10px;text-align:center;background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab-btn.active{background:linear-gradient(135deg,#2f80ed,#8854d0);border-color:transparent}
-.stage{padding:12px;display:flex;flex-direction:column;gap:10px}.arena-card,.studio-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.game-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px;background:rgba(10,14,28,.85);border-bottom:1px solid var(--border)}.tab-btn{padding:8px 6px;font-size:11px;text-align:center;background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab-btn.active{background:linear-gradient(135deg,#2f80ed,#8854d0);border-color:transparent}
+.stage{padding:12px;display:flex;flex-direction:column;gap:10px;width:100%;flex:1}.arena-card,.studio-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);width:100%}
 .arena-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.team-pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill-1{background:rgba(47,128,237,.22);color:#8cc0ff;border:1px solid rgba(47,128,237,.45)}.pill-2{background:rgba(235,59,90,.22);color:#ff9cb0;border:1px solid rgba(235,59,90,.45)}
-.tug-track{position:relative;height:76px;border-radius:12px;background:linear-gradient(90deg,rgba(47,128,237,.18),rgba(255,255,255,.04) 50%,rgba(235,59,90,.18));border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}.center-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(247,183,49,.65);transform:translateX(-50%)}.rope-marker{position:relative;z-index:2;background:#1b2442;border:2px solid var(--gold);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;transition:transform .22s;box-shadow:0 4px 14px #0007}
+.tug-track{position:relative;height:84px;border-radius:12px;background:linear-gradient(90deg,rgba(47,128,237,.18),rgba(255,255,255,.04) 50%,rgba(235,59,90,.18));border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}.center-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(247,183,49,.65);transform:translateX(-50%)}.rope-marker{position:relative;z-index:2;background:#1b2442;border:2px solid var(--gold);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;transition:transform .22s;box-shadow:0 4px 14px #0007}
 .meter-bar{margin-top:10px;height:10px;border-radius:999px;background:var(--red);overflow:hidden;border:1px solid var(--border)}.meter-fill-1{height:100%;width:50%;background:var(--blue);transition:width .22s}.score-row{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:700}
 .race-lane{margin-bottom:8px}.race-lane:last-child{margin-bottom:0}.race-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;color:var(--muted)}.race-track{height:24px;border-radius:8px;background:#0b1020;border:1px solid var(--border);position:relative;overflow:hidden}.race-car{position:absolute;left:0;top:50%;transform:translateY(-50%);height:18px;min-width:28px;padding:0 6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--blue));color:#06101c;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;transition:left .22s}
 .boss-hp-wrap{height:16px;border-radius:999px;background:#1d1429;border:1px solid rgba(235,59,90,.4);overflow:hidden;margin-bottom:10px}.boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#eb3b5a,#f7b731);transition:width .22s}.boss-stats{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px}
 .ice-target-wrap{margin-bottom:8px}.ice-target-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;color:#bce8ff}.ice-target-bar{height:12px;border-radius:999px;background:#091526;border:1px solid rgba(125,211,252,.35);overflow:hidden}.ice-target-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a7f3d0);transition:width .22s}
-.ice-canvas{width:100%;height:260px;display:block;border-radius:12px;border:1px solid rgba(148,210,255,.25);background:#081324}
+.ice-canvas{width:100%;height:320px;display:block;border-radius:12px;border:1px solid rgba(148,210,255,.25);background:#081324}
 .rules-banner{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.45}
 .studio-card{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.studio-title{font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}.btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}.btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}.btn-gold{background:rgba(247,183,49,.22);border-color:rgba(247,183,49,.5);color:#ffe28a}
 .log-box{background:#080c18;border:1px solid var(--border);border-radius:10px;padding:8px;max-height:120px;overflow-y:auto;font-size:11px;line-height:1.4;color:#c8d3f5}
 .modal-backdrop{position:fixed;inset:0;background:rgba(4,6,14,.82);display:none;justify-content:center;align-items:center;padding:14px;z-index:50}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:#10162b;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-title{font-size:14px;font-weight:800}
-label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}.live-mode .hide-on-live{display:none!important}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
+.live-mode .hide-on-live{display:none!important}
+.live-mode .stage{padding:10px;justify-content:center}
+.live-mode .ice-canvas{height:62vh;min-height:280px}
 </style>
 </head>
 <body>
@@ -63,7 +66,7 @@ label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,se
   <div class="ice-target-top"><span id="iceTargetLabel">Target: 0 / 5,000</span><span id="iceCountLabel">Oyunçu: 0</span></div>
   <div class="ice-target-bar"><div id="iceTargetFill" class="ice-target-fill"></div></div>
  </div>
- <canvas id="iceCanvas" class="ice-canvas" width="400" height="260"></canvas>
+ <canvas id="iceCanvas" class="ice-canvas" width="400" height="320"></canvas>
 </section>
 <div id="rulesBanner" class="rules-banner"></div>
 <section class="studio-card hide-on-live">
@@ -105,6 +108,23 @@ let gameData={tugDiff:0,score1:0,score2:0,turboMult1:1,turboMult2:1,frozenTeam:n
 const MAX_ICE_PLAYERS=30;
 const AVATAR_COLORS=["#38bdf8","#f472b6","#facc15","#4ade80","#c084fc","#fb923c","#2dd4bf"];
 
+function resizeIceCanvas(){
+ const canvas=document.getElementById("iceCanvas");
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect();
+ const w=Math.max(280,Math.floor(rect.width||canvas.parentElement?.clientWidth||360));
+ const h=Math.max(220,Math.floor(rect.height||320));
+ if(canvas.width!==w||canvas.height!==h){
+  const prevW=canvas.width||w,prevH=canvas.height||h;
+  canvas.width=w;canvas.height=h;
+  for(const p of gameData.icePlayers){
+   p.x=(p.x/prevW)*w;
+   p.y=(p.y/prevH)*h;
+  }
+ }
+}
+window.addEventListener("resize",resizeIceCanvas);
+
 function beep(freq=520,duration=.08){if(!state.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=freq;g.gain.value=.06;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration)}catch(e){}}
 function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
 function addLog(id,msg){const el=document.getElementById(id),t=new Date().toLocaleTimeString("az-AZ",{hour12:false});el.innerHTML=`<div>[${t}] ${escapeHtml(msg)}</div>`+el.innerHTML}
@@ -113,15 +133,18 @@ function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchPara
 function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpGame:state.game,inpTeam1:state.team1,inpTeam2:state.team2,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpTurbo:state.rules.turbo,inpFreeze:state.rules.freeze};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl()}
 
 function ensureIcePlayer(rawUser,teamHint=null){
+ resizeIceCanvas();
+ const canvas=document.getElementById("iceCanvas");
+ const w=canvas?canvas.width:360,h=canvas?canvas.height:320;
  const name=String(rawUser||"izleyici").replace(/^@/,"").trim()||"izleyici";
  let p=gameData.icePlayers.find(x=>x.name===name);
  if(!p){
   if(gameData.icePlayers.length>=MAX_ICE_PLAYERS)gameData.icePlayers.shift();
-  const angle=Math.random()*Math.PI*2,rad=15+Math.random()*55;
+  const angle=Math.random()*Math.PI*2,rad=12+Math.random()*Math.min(55,w*.14);
   p={
    name,
-   x:200+Math.cos(angle)*rad,
-   y:145+Math.sin(angle)*rad*.68,
+   x:w/2+Math.cos(angle)*rad,
+   y:h/2+18+Math.sin(angle)*rad*.65,
    vx:(Math.random()-.5)*1.4,
    vy:(Math.random()-.5)*1.0,
    color:teamHint==="M"?"#38bdf8":teamHint==="K"?"#fb7185":AVATAR_COLORS[gameData.icePlayers.length%AVATAR_COLORS.length],
@@ -149,17 +172,18 @@ function renderIceHud(){
  document.getElementById("iceCountLabel").textContent=`Oyunçu: ${gameData.icePlayers.length}/${MAX_ICE_PLAYERS}`;
 }
 function stepIceArena(){
+ resizeIceCanvas();
  const canvas=document.getElementById("iceCanvas");if(!canvas)return;
- const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,cx=w/2,cy=h/2+14,rx=155,ry=88,now=Date.now();
+ const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+ const cx=w/2,cy=h/2+18,rx=Math.max(85,w*.41),ry=Math.max(58,h*.28),now=Date.now();
  ctx.clearRect(0,0,w,h);
  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#0a192f");sky.addColorStop(1,"#13294b");
  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
 
- // Dairəvi buz meydançası (2.5D perspektiv)
  ctx.beginPath();ctx.ellipse(cx,cy+6,rx+8,ry+6,0,0,Math.PI*2);
  ctx.fillStyle="rgba(224,242,254,.24)";ctx.fill();
  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
- const iceGrad=ctx.createRadialGradient(cx-25,cy-20,12,cx,cy,rx);
+ const iceGrad=ctx.createRadialGradient(cx-rx*.18,cy-ry*.22,12,cx,cy,rx);
  iceGrad.addColorStop(0,"#7dd3fc");iceGrad.addColorStop(.65,"#0284c7");iceGrad.addColorStop(1,"#0c4a6e");
  ctx.fillStyle=iceGrad;ctx.fill();
  ctx.lineWidth=2.5;ctx.strokeStyle="rgba(224,242,254,.75)";ctx.stroke();
@@ -173,7 +197,6 @@ function stepIceArena(){
   const nx=(p.x-cx)/(rx-14),ny=(p.y-cy)/(ry-10),dist=Math.hypot(nx,ny);
   if(dist>1){const ang=Math.atan2(ny,nx);p.x=cx+Math.cos(ang)*(rx-14);p.y=cy+Math.sin(ang)*(ry-10);p.vx*=-.75;p.vy*=-.75}
 
-  // Kölgə və avatar
   ctx.beginPath();ctx.ellipse(p.x,p.y+p.radius*.85,p.radius*.9,p.radius*.38,0,0,Math.PI*2);
   ctx.fillStyle="rgba(0,0,0,.35)";ctx.fill();
 
@@ -181,16 +204,14 @@ function stepIceArena(){
   ctx.fillStyle=p.color;ctx.fill();
   ctx.lineWidth=2;ctx.strokeStyle=p.boostUntil>now?"#fde047":"#ffffff";ctx.stroke();
 
-  // Baş üstündə ad
   ctx.font="bold 10px system-ui,sans-serif";ctx.textAlign="center";
   const label="@"+p.name,tw=ctx.measureText(label).width+8,nyTag=p.y-p.radius-12;
   ctx.fillStyle="rgba(7,12,24,.78)";
   ctx.beginPath();ctx.roundRect(p.x-tw/2,nyTag-9,tw,13,5);ctx.fill();
   ctx.fillStyle="#f8fafc";ctx.fillText(label,p.x,nyTag+1);
 
-  // Şərh balonu
   if(p.bubble && p.bubbleUntil>now){
-   const bText=p.bubble,bw=Math.min(130,ctx.measureText(bText).width+12),by=nyTag-24;
+   const bText=p.bubble,bw=Math.min(140,ctx.measureText(bText).width+12),by=nyTag-24;
    ctx.fillStyle="#fef08a";
    ctx.beginPath();ctx.roundRect(p.x-bw/2,by-10,bw,15,6);ctx.fill();
    ctx.fillStyle="#0f172a";ctx.font="bold 10px system-ui,sans-serif";
@@ -203,7 +224,7 @@ function stepIceArena(){
 function renderTug(){const d=Math.max(-100,Math.min(100,gameData.tugDiff)),p=50+d/2;document.getElementById("tugBar1").style.width=p+"%";document.getElementById("ropeMarker").style.transform=`translateX(${d*1.15}px)`;document.getElementById("ropeMarker").textContent=`⚖ ${d>0?"+"+Math.round(d):Math.round(d)}`;document.getElementById("tugScore1").textContent=`${state.team1}: ${gameData.score1}`;document.getElementById("tugScore2").textContent=`${state.team2}: ${gameData.score2}`;document.getElementById("tugLeader").textContent=d>5?state.team1+" öndədir":d< -5?state.team2+" öndədir":"Bərabər";let e="";if(gameData.turboMult1>1)e+=`⚡${state.team1} x2 `;if(gameData.turboMult2>1)e+=`⚡${state.team2} x2 `;if(gameData.frozenTeam)e+=`❄ ${gameData.frozenTeam} donub`;document.getElementById("tugEffectBadge").textContent=e.trim()}
 function renderRace(){const c=document.getElementById("raceLanes");c.innerHTML="";for(let i=0;i<4;i++){const p=Math.min(100,gameData.racePos[i]),lane=document.createElement("div");lane.className="race-lane";lane.innerHTML=`<div class="race-label"><span>Komanda ${i+1}</span><span>${Math.round(p)}%</span></div><div class="race-track"><div class="race-car" style="left:calc(${p}% - 26px)">🏎 ${i+1}</div></div>`;c.appendChild(lane)}}
 function renderBoss(){const p=Math.max(0,gameData.bossHp/gameData.bossMaxHp*100);document.getElementById("bossHpFill").style.width=p+"%";document.getElementById("bossHpLabel").textContent=`HP: ${Math.max(0,Math.round(gameData.bossHp))} / ${gameData.bossMaxHp}`;document.getElementById("bossDmgLabel").textContent=`Zərbə: ${gameData.bossDmg1+gameData.bossDmg2}`;document.getElementById("bossTeam1Dmg").textContent=`${state.team1}: ${gameData.bossDmg1}`;document.getElementById("bossTeam2Dmg").textContent=`${state.team2}: ${gameData.bossDmg2}`;document.getElementById("bossStatusText").textContent=gameData.bossHp<=0?"Məğlub edildi!":"Aktiv"}
-function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;document.getElementById("tugTeam1Name").textContent=state.team1+" (M)";document.getElementById("tugTeam2Name").textContent=state.team2+" (K)";document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";document.getElementById("rulesBanner").innerHTML=`<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze} • Buz Arena: gələnlər avtomatik düşür, şərh baş üstündə çıxır`;["tug","race","boss","ice"].forEach(g=>{document.getElementById("tab-"+g).classList.toggle("active",state.game===g);document.getElementById("game-"+g).style.display=state.game===g?"block":"none"});renderTug();renderRace();renderBoss();renderIceHud();fillFormInputs()}
+function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;document.getElementById("tugTeam1Name").textContent=state.team1+" (M)";document.getElementById("tugTeam2Name").textContent=state.team2+" (K)";document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";document.getElementById("rulesBanner").innerHTML=`<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze} • Buz Arena: gələnlər avtomatik düşür, şərh baş üstündə çıxır`;["tug","race","boss","ice"].forEach(g=>{document.getElementById("tab-"+g).classList.toggle("active",state.game===g);document.getElementById("game-"+g).style.display=state.game===g?"block":"none"});renderTug();renderRace();renderBoss();renderIceHud();resizeIceCanvas();fillFormInputs()}
 
 function applyCommand(cmd,points,actorName="oyunçu"){
  const c=String(cmd||"").trim().toUpperCase(),v=Number(points)||state.rules.rose;
@@ -230,7 +251,7 @@ function toggleAutoSim(){
   else{applyCommand(Math.random()>.5?"M":"K",state.rules.rose,u)}
  },1150)
 }
-function switchGame(g){state.game=g;renderAll()}function toggleSound(){state.sound=!state.sound;renderAll()}function toggleLiveMode(){document.getElementById("app").classList.toggle("live-mode")}
+function switchGame(g){state.game=g;renderAll()}function toggleSound(){state.sound=!state.sound;renderAll()}function toggleLiveMode(){document.getElementById("app").classList.toggle("live-mode");setTimeout(resizeIceCanvas,60)}
 function openModal(id){fillFormInputs();document.getElementById(id).classList.add("open")}function closeModal(id){document.getElementById(id).classList.remove("open")}function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function saveSettingsAndLink(){state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;state.game=document.getElementById("inpGame").value;state.team1=document.getElementById("inpTeam1").value.trim()||DEFAULT_STATE.team1;state.team2=document.getElementById("inpTeam2").value.trim()||DEFAULT_STATE.team2;const n=(id,d)=>{const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>0?Math.round(v):d};for(const k of ["rose","heart","donut","turbo","freeze"])state.rules[k]=n("inp"+k[0].toUpperCase()+k.slice(1),DEFAULT_STATE.rules[k]);history.replaceState({},"",buildShareUrl());renderAll();logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.")}
 async function copyShareLink(){const link=buildShareUrl();document.getElementById("shareLinkBox").textContent=link;try{await navigator.clipboard.writeText(link);alert("Link kopyalandı!")}catch(e){prompt("Linki kopyala:",link)}}
