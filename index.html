@@ -889,12 +889,12 @@ function drawHandFirework(ctx,hx,hy,t){
  ctx.restore();
 }
 
-function drawGoldRoseShape(ctx,cx,cy,s){
+function drawRedRoseShape(ctx,cx,cy,s){
  ctx.save();
  ctx.translate(cx,cy);
  ctx.scale(s,s);
 
- // Saplaq və yarpaq
+ // Yaşıl saplaq və yarpaq
  ctx.strokeStyle="#15803d";
  ctx.lineWidth=2.2;
  ctx.beginPath();
@@ -906,27 +906,27 @@ function drawGoldRoseShape(ctx,cx,cy,s){
  ctx.ellipse(4.2,7.8,3.6,1.7,-.35,0,Math.PI*2);
  ctx.fill();
 
- // Qat-qat qızılı ləçəklər
- ctx.fillStyle="#ca8a04";
+ // Tam qırmızı ləçəklər
+ ctx.fillStyle="#991b1b";
  ctx.beginPath();
  ctx.arc(-4.2,-1,4.8,0,Math.PI*2);
  ctx.arc(4.2,-1,4.8,0,Math.PI*2);
  ctx.arc(0,2.2,5.0,0,Math.PI*2);
  ctx.fill();
 
- ctx.fillStyle="#facc15";
+ ctx.fillStyle="#ef4444";
  ctx.beginPath();
  ctx.arc(-2.5,-2.6,4.5,0,Math.PI*2);
  ctx.arc(2.5,-2.6,4.5,0,Math.PI*2);
  ctx.arc(0,0.6,4.6,0,Math.PI*2);
  ctx.fill();
 
- // Mərkəzi zərif qızıl qönçə
- ctx.fillStyle="#fef08a";
- ctx.strokeStyle="#a16207";
+ // Qırmızı qönçə mərkəzi
+ ctx.fillStyle="#fb7185";
+ ctx.strokeStyle="#7f1d1d";
  ctx.lineWidth=1;
  ctx.beginPath();
- ctx.arc(0,-1.8,3.3,0,Math.PI*2);
+ ctx.arc(0,-1.8,3.2,0,Math.PI*2);
  ctx.fill();
  ctx.stroke();
 
@@ -960,31 +960,31 @@ function drawFingerHeartShape(ctx,cx,cy,s){
 }
 
 function drawSledGiftsOverlay(ctx,sledX,sledY){
- // Hədiyyələr kirşənin tam üzərinə və bir-birindən daha aralı yerləşdirilir
- const roseX=sledX-10;
- const roseY=sledY-14;
+ // Hər iki hədiyyə arabanın yuxarısında və bir-birindən aralı
+ const roseX=sledX-4;
+ const roseY=sledY-46;
 
  ctx.save();
  ctx.textAlign="center";
  ctx.strokeStyle="rgba(7,12,24,.92)";
  ctx.lineWidth=3.2;
 
- // Aşağıda aralı: 1x + qızıl gül + çır çırağ
+ // Aşağıdakı qrup: 1x + tam qırmızı gül + çır çırağ
  ctx.font="900 10.5px system-ui,sans-serif";
  ctx.strokeText("1x",roseX,roseY-15);
- ctx.fillStyle="#fde047";
+ ctx.fillStyle="#fca5a5";
  ctx.fillText("1x",roseX,roseY-15);
 
- drawGoldRoseShape(ctx,roseX,roseY-1,1.1);
+ drawRedRoseShape(ctx,roseX,roseY-1,1.12);
 
  ctx.font="800 9.5px system-ui,sans-serif";
  ctx.strokeText("çır çırağ",roseX,roseY+20);
  ctx.fillStyle="#fef9c3";
  ctx.fillText("çır çırağ",roseX,roseY+20);
 
- // Yuxarıda aralı: 5x + barmaq ürək + fişən at
- const heartX=sledX-6;
- const heartY=roseY-58;
+ // Yuxarıdakı qrup: 5x + barmaq ürək + fişən at
+ const heartX=sledX-4;
+ const heartY=roseY-62;
 
  ctx.font="900 10.5px system-ui,sans-serif";
  ctx.strokeText("5x",heartX,heartY-16);
