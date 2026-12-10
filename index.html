@@ -23,7 +23,7 @@ button{border:1px solid var(--border);border-radius:10px;color:var(--text);font-
 .race-lane{margin-bottom:8px}.race-lane:last-child{margin-bottom:0}.race-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;color:var(--muted)}.race-track{height:24px;border-radius:8px;background:#0b1020;border:1px solid var(--border);position:relative;overflow:hidden}.race-car{position:absolute;left:0;top:50%;transform:translateY(-50%);height:18px;min-width:28px;padding:0 6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--blue));color:#06101c;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;transition:left .22s}
 .boss-hp-wrap{height:16px;border-radius:999px;background:#1d1429;border:1px solid rgba(235,59,90,.4);overflow:hidden;margin-bottom:10px}.boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#eb3b5a,#f7b731);transition:width .22s}.boss-stats{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px}
 .ice-target-wrap{margin-bottom:8px}.ice-target-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;color:#bce8ff}.ice-target-bar{height:12px;border-radius:999px;background:#091526;border:1px solid rgba(125,211,252,.35);overflow:hidden}.ice-target-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a7f3d0);transition:width .22s}
-.ice-canvas{width:100%;height:320px;display:block;border-radius:12px;border:1px solid rgba(148,210,255,.25);background:#081324}
+.ice-canvas{width:100%;height:350px;display:block;border-radius:14px;border:1px solid rgba(186,230,253,.35);background:#071224;box-shadow:inset 0 0 35px rgba(2,132,199,.25),0 12px 26px rgba(0,0,0,.45)}
 .rules-banner{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.45}
 .studio-card{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.studio-title{font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}.btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}.btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}.btn-gold{background:rgba(247,183,49,.22);border-color:rgba(247,183,49,.5);color:#ffe28a}
@@ -32,7 +32,7 @@ button{border:1px solid var(--border);border-radius:10px;color:var(--text);font-
 label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
 .live-mode .hide-on-live{display:none!important}
 .live-mode .stage{padding:10px;justify-content:center}
-.live-mode .ice-canvas{height:62vh;min-height:280px}
+.live-mode .ice-canvas{height:66vh;min-height:300px}
 </style>
 </head>
 <body>
@@ -50,7 +50,7 @@ label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,se
  <button id="tab-tug" class="tab-btn active" onclick="switchGame('tug')">🪢 Halat</button>
  <button id="tab-race" class="tab-btn" onclick="switchGame('race')">🏎 Yarış</button>
  <button id="tab-boss" class="tab-btn" onclick="switchGame('boss')">🐉 Boss</button>
- <button id="tab-ice" class="tab-btn" onclick="switchGame('ice')">❄ Buz Arena</button>
+ <button id="tab-ice" class="tab-btn" onclick="switchGame('ice')">❄ 3D Buz Arena</button>
 </nav>
 <main class="stage">
 <section id="game-tug" class="arena-card">
@@ -66,7 +66,7 @@ label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,se
   <div class="ice-target-top"><span id="iceTargetLabel">Target: 0 / 5,000</span><span id="iceCountLabel">Oyunçu: 0</span></div>
   <div class="ice-target-bar"><div id="iceTargetFill" class="ice-target-fill"></div></div>
  </div>
- <canvas id="iceCanvas" class="ice-canvas" width="400" height="320"></canvas>
+ <canvas id="iceCanvas" class="ice-canvas" width="400" height="350"></canvas>
 </section>
 <div id="rulesBanner" class="rules-banner"></div>
 <section class="studio-card hide-on-live">
@@ -91,7 +91,7 @@ label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,se
 <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')"><div class="modal-card">
  <div class="modal-top"><div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div><button onclick="closeModal('settingsModal')">✕</button></div>
  <div><label>Yayın / Kanal Başlığı</label><input id="inpTitle"></div>
- <div class="grid-2"><div><label>Otaq Kodu</label><input id="inpRoom"></div><div><label>Başlanğıc Oyun</label><select id="inpGame"><option value="tug">Halat Savaşı</option><option value="race">Avto Yarış</option><option value="boss">Boss Döyüşü</option><option value="ice">Buz Arena</option></select></div></div>
+ <div class="grid-2"><div><label>Otaq Kodu</label><input id="inpRoom"></div><div><label>Başlanğıc Oyun</label><select id="inpGame"><option value="tug">Halat Savaşı</option><option value="race">Avto Yarış</option><option value="boss">Boss Döyüşü</option><option value="ice">3D Buz Arena</option></select></div></div>
  <div class="grid-2"><div><label>Komanda 1 Adı (M)</label><input id="inpTeam1"></div><div><label>Komanda 2 Adı (K)</label><input id="inpTeam2"></div></div>
  <div class="grid-3"><div><label>Gül Gücü</label><input id="inpRose" type="number" min="1"></div><div><label>Kalp Gücü</label><input id="inpHeart" type="number" min="1"></div><div><label>Donut Gücü</label><input id="inpDonut" type="number" min="1"></div></div>
  <div class="grid-2"><div><label>TURBO Həddi</label><input id="inpTurbo" type="number" min="10"></div><div><label>Dondur Həddi</label><input id="inpFreeze" type="number" min="10"></div></div>
@@ -107,20 +107,19 @@ const userCommands=new Map();
 let gameData={tugDiff:0,score1:0,score2:0,turboMult1:1,turboMult2:1,frozenTeam:null,racePos:[0,0,0,0],bossHp:1000,bossMaxHp:1000,bossDmg1:0,bossDmg2:0,iceTarget:0,iceGoal:5000,icePlayers:[]};
 const MAX_ICE_PLAYERS=30;
 const AVATAR_COLORS=["#38bdf8","#f472b6","#facc15","#4ade80","#c084fc","#fb923c","#2dd4bf"];
+const snowFlakes=Array.from({length:38},(_,i)=>({x:(i*37)%400,y:(i*23)%350,r:1.2+(i%3)*.8,s:.45+(i%4)*.25,d:((i%5)-2)*.15}));
 
 function resizeIceCanvas(){
  const canvas=document.getElementById("iceCanvas");
  if(!canvas)return;
  const rect=canvas.getBoundingClientRect();
  const w=Math.max(280,Math.floor(rect.width||canvas.parentElement?.clientWidth||360));
- const h=Math.max(220,Math.floor(rect.height||320));
+ const h=Math.max(240,Math.floor(rect.height||350));
  if(canvas.width!==w||canvas.height!==h){
   const prevW=canvas.width||w,prevH=canvas.height||h;
   canvas.width=w;canvas.height=h;
-  for(const p of gameData.icePlayers){
-   p.x=(p.x/prevW)*w;
-   p.y=(p.y/prevH)*h;
-  }
+  for(const p of gameData.icePlayers){p.x=(p.x/prevW)*w;p.y=(p.y/prevH)*h}
+  for(const f of snowFlakes){f.x=(f.x/prevW)*w;f.y=(f.y/prevH)*h}
  }
 }
 window.addEventListener("resize",resizeIceCanvas);
@@ -135,20 +134,21 @@ function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.
 function ensureIcePlayer(rawUser,teamHint=null){
  resizeIceCanvas();
  const canvas=document.getElementById("iceCanvas");
- const w=canvas?canvas.width:360,h=canvas?canvas.height:320;
+ const w=canvas?canvas.width:360,h=canvas?canvas.height:350;
+ const cy=h*.63,rx=Math.max(85,w*.40),ry=Math.max(46,h*.21);
  const name=String(rawUser||"izleyici").replace(/^@/,"").trim()||"izleyici";
  let p=gameData.icePlayers.find(x=>x.name===name);
  if(!p){
   if(gameData.icePlayers.length>=MAX_ICE_PLAYERS)gameData.icePlayers.shift();
-  const angle=Math.random()*Math.PI*2,rad=12+Math.random()*Math.min(55,w*.14);
+  const angle=Math.random()*Math.PI*2,rad=.2+.65*Math.random();
   p={
    name,
-   x:w/2+Math.cos(angle)*rad,
-   y:h/2+18+Math.sin(angle)*rad*.65,
-   vx:(Math.random()-.5)*1.4,
-   vy:(Math.random()-.5)*1.0,
+   x:w/2+Math.cos(angle)*rx*rad,
+   y:cy+Math.sin(angle)*ry*rad,
+   vx:(Math.random()-.5)*1.2,
+   vy:(Math.random()-.5)*.8,
    color:teamHint==="M"?"#38bdf8":teamHint==="K"?"#fb7185":AVATAR_COLORS[gameData.icePlayers.length%AVATAR_COLORS.length],
-   radius:11,
+   radius:10,
    bubble:"",
    bubbleUntil:0,
    boostUntil:0
@@ -161,7 +161,7 @@ function setIceBubble(rawUser,text,boost=false,pts=0){
  const p=ensureIcePlayer(rawUser);
  const clean=String(text||"").trim().slice(0,26);
  if(clean){p.bubble=clean;p.bubbleUntil=Date.now()+4200}
- if(boost){p.radius=Math.min(20,p.radius+2.2);p.boostUntil=Date.now()+2500;p.vx+=(Math.random()-.5)*3.2;p.vy+=(Math.random()-.5)*2.4}
+ if(boost){p.radius=Math.min(18,p.radius+2);p.boostUntil=Date.now()+2500;p.vx+=(Math.random()-.5)*2.8;p.vy+=(Math.random()-.5)*1.8}
  if(pts>0){gameData.iceTarget=Math.min(gameData.iceGoal,gameData.iceTarget+pts)}
  renderIceHud();
 }
@@ -171,60 +171,200 @@ function renderIceHud(){
  document.getElementById("iceTargetLabel").textContent=`Target: ${Math.round(gameData.iceTarget).toLocaleString()} / ${gameData.iceGoal.toLocaleString()}`;
  document.getElementById("iceCountLabel").textContent=`Oyunçu: ${gameData.icePlayers.length}/${MAX_ICE_PLAYERS}`;
 }
-function stepIceArena(){
+
+function drawPineTree(ctx,x,y,scale,snowy=true){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,2,14,4,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#3b2618";ctx.fillRect(-3,-8,6,10);
+ const tiers=[[0,-34,18,-10],[0,-48,14,-24],[0,-60,10,-36]];
+ for(const [tx,ty,tw,by] of tiers){
+  ctx.fillStyle="#0f3d2e";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-tw,by);ctx.lineTo(tx+tw,by);ctx.closePath();ctx.fill();
+  if(snowy){ctx.fillStyle="#e0f2fe";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-tw*.62,ty+(by-ty)*.52);ctx.lineTo(tx,ty+(by-ty)*.38);ctx.lineTo(tx+tw*.62,ty+(by-ty)*.52);ctx.closePath();ctx.fill()}
+ }
+ ctx.restore();
+}
+
+function drawSnowCabin(ctx,x,y,scale){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle="#1e293b";ctx.fillRect(-34,-28,68,28);
+ ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(-42,-26);ctx.lineTo(0,-52);ctx.lineTo(42,-26);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#fde68a";ctx.fillRect(-20,-18,12,11);ctx.fillRect(6,-18,12,11);
+ ctx.strokeStyle="#94a3b8";ctx.lineWidth=1.5;ctx.strokeRect(-20,-18,12,11);ctx.strokeRect(6,-18,12,11);
+ ctx.restore();
+}
+
+function drawSleighAndDeer(ctx,x,y,t){
+ ctx.save();ctx.translate(x,y);
+ const bob=Math.sin(t*.004)*1.5;
+ // Maral
+ ctx.save();ctx.translate(22,bob);
+ ctx.fillStyle="#7c4a2d";ctx.beginPath();ctx.ellipse(0,-8,9,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillRect(5,-16,4,9);ctx.beginPath();ctx.arc(10,-17,3.5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#fef3c7";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(9,-20);ctx.lineTo(6,-26);ctx.moveTo(11,-20);ctx.lineTo(14,-26);ctx.stroke();
+ ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(13.5,-17,1.4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ // Kirşə
+ ctx.save();ctx.translate(-12,bob);
+ ctx.strokeStyle="#bae6fd";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.lineTo(17,-4);ctx.stroke();
+ ctx.fillStyle="#b91c1c";ctx.beginPath();ctx.roundRect(-12,-13,24,11,3);ctx.fill();
+ ctx.fillStyle="#facc15";ctx.fillRect(-6,-17,7,5);ctx.fillStyle="#38bdf8";ctx.fillRect(2,-16,6,4);
+ ctx.restore();
+ ctx.restore();
+}
+
+function drawSanta(ctx,x,y,scale,t){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const sway=Math.sin(t*.0045)*2.2;
+ // 3D/4D kölgə
+ ctx.fillStyle="rgba(2,6,23,.45)";ctx.beginPath();ctx.ellipse(0,2,15,5.5,0,0,Math.PI*2);ctx.fill();
+ // Çəkmələr
+ ctx.fillStyle="#0f172a";ctx.fillRect(-8,-6,5,7);ctx.fillRect(3,-6,5,7);
+ // Qırmızı şaxta baba paltarı + ağ xəz
+ ctx.fillStyle="#dc2626";ctx.beginPath();ctx.roundRect(-11,-25+sway*.3,22,20,7);ctx.fill();
+ ctx.fillStyle="#f8fafc";ctx.fillRect(-11,-8+sway*.3,22,4);ctx.fillRect(-11,-25+sway*.3,22,4);
+ ctx.fillStyle="#0f172a";ctx.fillRect(-11,-16+sway*.3,22,3);
+ ctx.fillStyle="#facc15";ctx.fillRect(-3.5,-16.5+sway*.3,7,4);
+ // Baş + ağ saqqal
+ ctx.fillStyle="#fed7aa";ctx.beginPath();ctx.arc(0,-31+sway*.5,7.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(0,-27.5+sway*.5,7,0,Math.PI);ctx.fill();
+ ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(-2.5,-32+sway*.5,1.2,0,Math.PI*2);ctx.arc(2.5,-32+sway*.5,1.2,0,Math.PI*2);ctx.fill();
+ // Papaq
+ ctx.fillStyle="#ef4444";ctx.beginPath();ctx.moveTo(-8,-35+sway*.5);ctx.lineTo(0,-48+sway*.5);ctx.lineTo(8,-35+sway*.5);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.beginPath();ctx.roundRect(-9,-37+sway*.5,18,4,2);ctx.arc(0,-48+sway*.5,3.5,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawSnowMaiden(ctx,x,y,scale,t){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const sway=Math.cos(t*.0045)*2.2;
+ // 3D/4D kölgə
+ ctx.fillStyle="rgba(2,6,23,.45)";ctx.beginPath();ctx.ellipse(0,2,14,5,0,0,Math.PI*2);ctx.fill();
+ // Mavi qar qızı geyimi
+ ctx.fillStyle="#0284c7";ctx.beginPath();ctx.moveTo(-7,-24+sway*.3);ctx.lineTo(7,-24+sway*.3);ctx.lineTo(12,-3);ctx.lineTo(-12,-3);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#e0f2fe";ctx.fillRect(-12,-6+sway*.3,24,3.5);ctx.fillRect(-8,-24+sway*.3,16,3.5);
+ // Baş + sarı/açıq hörüklü saç
+ ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(0,-30+sway*.5,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(0,-31.5+sway*.5,7.5,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillRect(-9,-29+sway*.5,2.5,11);ctx.fillRect(6.5,-29+sway*.5,2.5,11);
+ // Mavi xəz papağ/tac
+ ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(0,-35+sway*.5,7.5,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.beginPath();ctx.roundRect(-8,-36+sway*.5,16,3.5,2);ctx.fill();
+ ctx.restore();
+}
+
+function stepIceArena(now=performance.now()){
  resizeIceCanvas();
  const canvas=document.getElementById("iceCanvas");if(!canvas)return;
  const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
- const cx=w/2,cy=h/2+18,rx=Math.max(85,w*.41),ry=Math.max(58,h*.28),now=Date.now();
+ const horizonY=h*.44,cx=w/2,cy=h*.64,rx=Math.max(88,w*.41),ry=Math.max(48,h*.21),epoch=Date.now();
  ctx.clearRect(0,0,w,h);
- const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#0a192f");sky.addColorStop(1,"#13294b");
- ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
 
- ctx.beginPath();ctx.ellipse(cx,cy+6,rx+8,ry+6,0,0,Math.PI*2);
- ctx.fillStyle="rgba(224,242,254,.24)";ctx.fill();
+ // 4D atmosfer səma və işıq şüaları
+ const sky=ctx.createLinearGradient(0,0,0,horizonY);
+ sky.addColorStop(0,"#061024");sky.addColorStop(.6,"#0f294a");sky.addColorStop(1,"#1e466e");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizonY);
+
+ const glow=ctx.createRadialGradient(cx,horizonY*.72,8,cx,horizonY*.72,w*.55);
+ glow.addColorStop(0,"rgba(125,211,252,.22)");glow.addColorStop(1,"rgba(125,211,252,0)");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,horizonY);
+
+ // Qarlı fon yamacı
+ const ground=ctx.createLinearGradient(0,horizonY,0,h);
+ ground.addColorStop(0,"#cbd5e1");ground.addColorStop(.35,"#e2e8f0");ground.addColorStop(1,"#94a3b8");
+ ctx.fillStyle=ground;ctx.fillRect(0,horizonY,w,h-horizonY);
+
+ // Uzaq və yaxın şam ağacları + ev + kirşə
+ drawPineTree(ctx,w*.10,horizonY+8,.62,true);
+ drawPineTree(ctx,w*.90,horizonY+10,.65,true);
+ drawSnowCabin(ctx,w*.25,horizonY+14,Math.min(1.05,w/390));
+ drawSleighAndDeer(ctx,w*.73,horizonY+24,now);
+ drawPineTree(ctx,w*.06,horizonY+44,.88,true);
+ drawPineTree(ctx,w*.94,horizonY+46,.90,true);
+
+ // 3D/4D Dairəvi Buz Meydançası
+ ctx.save();
+ ctx.beginPath();ctx.ellipse(cx,cy+9,rx+10,ry+8,0,0,Math.PI*2);
+ ctx.fillStyle="rgba(15,23,42,.35)";ctx.fill();
+
+ ctx.beginPath();ctx.ellipse(cx,cy+4,rx+3,ry+3,0,0,Math.PI*2);
+ ctx.fillStyle="#e0f2fe";ctx.fill();
+
  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
- const iceGrad=ctx.createRadialGradient(cx-rx*.18,cy-ry*.22,12,cx,cy,rx);
- iceGrad.addColorStop(0,"#7dd3fc");iceGrad.addColorStop(.65,"#0284c7");iceGrad.addColorStop(1,"#0c4a6e");
+ const iceGrad=ctx.createRadialGradient(cx-rx*.2,cy-ry*.28,10,cx,cy,rx*1.05);
+ iceGrad.addColorStop(0,"#bae6fd");iceGrad.addColorStop(.52,"#0ea5e9");iceGrad.addColorStop(1,"#0369a1");
  ctx.fillStyle=iceGrad;ctx.fill();
- ctx.lineWidth=2.5;ctx.strokeStyle="rgba(224,242,254,.75)";ctx.stroke();
+ ctx.lineWidth=2.5;ctx.strokeStyle="rgba(240,249,255,.85)";ctx.stroke();
 
+ // Buz üzərində əks/parıltı ləkəsi
+ ctx.fillStyle="rgba(255,255,255,.22)";
+ ctx.beginPath();ctx.ellipse(cx-rx*.26,cy-ry*.18,rx*.28,ry*.16,-.22,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+
+ // Şaxta Baba və Qar Qızı buzun mərkəzində
+ const santaX=cx-Math.min(28,rx*.22)+Math.cos(now*.0012)*(rx*.12);
+ const santaY=cy-2+Math.sin(now*.0018)*(ry*.12);
+ const maidenX=cx+Math.min(28,rx*.22)+Math.sin(now*.0013)*(rx*.12);
+ const maidenY=cy+2+Math.cos(now*.0017)*(ry*.12);
+ const charScale=Math.max(.75,Math.min(1.08,w/390));
+
+ if(santaY<maidenY){
+  drawSanta(ctx,santaX,santaY,charScale,now);
+  drawSnowMaiden(ctx,maidenX,maidenY,charScale,now);
+ }else{
+  drawSnowMaiden(ctx,maidenX,maidenY,charScale,now);
+  drawSanta(ctx,santaX,santaY,charScale,now);
+ }
+
+ // İzləyici avatarları + baş üstü ad + şərh balonu
  for(const p of gameData.icePlayers){
-  if(Math.random()<.025){p.vx+=(Math.random()-.5)*1.3;p.vy+=(Math.random()-.5)*1.0}
-  const speedCap=p.boostUntil>now?2.7:1.25;
+  if(Math.random()<.025){p.vx+=(Math.random()-.5)*1.2;p.vy+=(Math.random()-.5)*.9}
+  const speedCap=p.boostUntil>epoch?2.6:1.15;
   p.vx=Math.max(-speedCap,Math.min(speedCap,p.vx*.985));
   p.vy=Math.max(-speedCap,Math.min(speedCap,p.vy*.985));
   p.x+=p.vx;p.y+=p.vy;
   const nx=(p.x-cx)/(rx-14),ny=(p.y-cy)/(ry-10),dist=Math.hypot(nx,ny);
   if(dist>1){const ang=Math.atan2(ny,nx);p.x=cx+Math.cos(ang)*(rx-14);p.y=cy+Math.sin(ang)*(ry-10);p.vx*=-.75;p.vy*=-.75}
 
-  ctx.beginPath();ctx.ellipse(p.x,p.y+p.radius*.85,p.radius*.9,p.radius*.38,0,0,Math.PI*2);
-  ctx.fillStyle="rgba(0,0,0,.35)";ctx.fill();
+  ctx.beginPath();ctx.ellipse(p.x,p.y+p.radius*.85,p.radius*.9,p.radius*.36,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(2,6,23,.38)";ctx.fill();
 
+  const avGrad=ctx.createRadialGradient(p.x-p.radius*.35,p.y-p.radius*.35,2,p.x,p.y,p.radius);
+  avGrad.addColorStop(0,"#ffffff");avGrad.addColorStop(.28,p.color);avGrad.addColorStop(1,"#0f172a");
   ctx.beginPath();ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
-  ctx.fillStyle=p.color;ctx.fill();
-  ctx.lineWidth=2;ctx.strokeStyle=p.boostUntil>now?"#fde047":"#ffffff";ctx.stroke();
+  ctx.fillStyle=avGrad;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=p.boostUntil>epoch?"#fde047":"#ffffff";ctx.stroke();
 
   ctx.font="bold 10px system-ui,sans-serif";ctx.textAlign="center";
-  const label="@"+p.name,tw=ctx.measureText(label).width+8,nyTag=p.y-p.radius-12;
-  ctx.fillStyle="rgba(7,12,24,.78)";
+  const label="@"+p.name,tw=ctx.measureText(label).width+8,nyTag=p.y-p.radius-11;
+  ctx.fillStyle="rgba(7,12,24,.82)";
   ctx.beginPath();ctx.roundRect(p.x-tw/2,nyTag-9,tw,13,5);ctx.fill();
   ctx.fillStyle="#f8fafc";ctx.fillText(label,p.x,nyTag+1);
 
-  if(p.bubble && p.bubbleUntil>now){
-   const bText=p.bubble,bw=Math.min(140,ctx.measureText(bText).width+12),by=nyTag-24;
+  if(p.bubble && p.bubbleUntil>epoch){
+   const bText=p.bubble,bw=Math.min(144,ctx.measureText(bText).width+12),by=nyTag-23;
    ctx.fillStyle="#fef08a";
    ctx.beginPath();ctx.roundRect(p.x-bw/2,by-10,bw,15,6);ctx.fill();
    ctx.fillStyle="#0f172a";ctx.font="bold 10px system-ui,sans-serif";
    ctx.fillText(bText,p.x,by+1,bw-8);
   }
  }
+
+ // Yağan qar hissəcikləri
+ ctx.fillStyle="rgba(255,255,255,.78)";
+ for(const f of snowFlakes){
+  f.y+=f.s;f.x+=f.d+Math.sin(now*.001+f.r)*0.25;
+  if(f.y>h){f.y=-4;f.x=Math.random()*w}
+  if(f.x<0)f.x=w;if(f.x>w)f.x=0;
+  ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+ }
+
  requestAnimationFrame(stepIceArena);
 }
 
 function renderTug(){const d=Math.max(-100,Math.min(100,gameData.tugDiff)),p=50+d/2;document.getElementById("tugBar1").style.width=p+"%";document.getElementById("ropeMarker").style.transform=`translateX(${d*1.15}px)`;document.getElementById("ropeMarker").textContent=`⚖ ${d>0?"+"+Math.round(d):Math.round(d)}`;document.getElementById("tugScore1").textContent=`${state.team1}: ${gameData.score1}`;document.getElementById("tugScore2").textContent=`${state.team2}: ${gameData.score2}`;document.getElementById("tugLeader").textContent=d>5?state.team1+" öndədir":d< -5?state.team2+" öndədir":"Bərabər";let e="";if(gameData.turboMult1>1)e+=`⚡${state.team1} x2 `;if(gameData.turboMult2>1)e+=`⚡${state.team2} x2 `;if(gameData.frozenTeam)e+=`❄ ${gameData.frozenTeam} donub`;document.getElementById("tugEffectBadge").textContent=e.trim()}
 function renderRace(){const c=document.getElementById("raceLanes");c.innerHTML="";for(let i=0;i<4;i++){const p=Math.min(100,gameData.racePos[i]),lane=document.createElement("div");lane.className="race-lane";lane.innerHTML=`<div class="race-label"><span>Komanda ${i+1}</span><span>${Math.round(p)}%</span></div><div class="race-track"><div class="race-car" style="left:calc(${p}% - 26px)">🏎 ${i+1}</div></div>`;c.appendChild(lane)}}
 function renderBoss(){const p=Math.max(0,gameData.bossHp/gameData.bossMaxHp*100);document.getElementById("bossHpFill").style.width=p+"%";document.getElementById("bossHpLabel").textContent=`HP: ${Math.max(0,Math.round(gameData.bossHp))} / ${gameData.bossMaxHp}`;document.getElementById("bossDmgLabel").textContent=`Zərbə: ${gameData.bossDmg1+gameData.bossDmg2}`;document.getElementById("bossTeam1Dmg").textContent=`${state.team1}: ${gameData.bossDmg1}`;document.getElementById("bossTeam2Dmg").textContent=`${state.team2}: ${gameData.bossDmg2}`;document.getElementById("bossStatusText").textContent=gameData.bossHp<=0?"Məğlub edildi!":"Aktiv"}
-function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;document.getElementById("tugTeam1Name").textContent=state.team1+" (M)";document.getElementById("tugTeam2Name").textContent=state.team2+" (K)";document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";document.getElementById("rulesBanner").innerHTML=`<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze} • Buz Arena: gələnlər avtomatik düşür, şərh baş üstündə çıxır`;["tug","race","boss","ice"].forEach(g=>{document.getElementById("tab-"+g).classList.toggle("active",state.game===g);document.getElementById("game-"+g).style.display=state.game===g?"block":"none"});renderTug();renderRace();renderBoss();renderIceHud();resizeIceCanvas();fillFormInputs()}
+function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;document.getElementById("tugTeam1Name").textContent=state.team1+" (M)";document.getElementById("tugTeam2Name").textContent=state.team2+" (K)";document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";document.getElementById("rulesBanner").innerHTML=`<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze} • 3D Buz Arena: Şaxta Baba & Qar Qızı + canlı avatar/şərh`;["tug","race","boss","ice"].forEach(g=>{document.getElementById("tab-"+g).classList.toggle("active",state.game===g);document.getElementById("game-"+g).style.display=state.game===g?"block":"none"});renderTug();renderRace();renderBoss();renderIceHud();resizeIceCanvas();fillFormInputs()}
 
 function applyCommand(cmd,points,actorName="oyunçu"){
  const c=String(cmd||"").trim().toUpperCase(),v=Number(points)||state.rules.rose;
@@ -243,7 +383,7 @@ function toggleAutoSim(){
  const b=document.getElementById("btnAutoSim");
  if(autoSimTimer){clearInterval(autoSimTimer);autoSimTimer=null;b.textContent="▶ Avto Test";logEvent("Avto Test dayandırıldı.");return}
  b.textContent="⏸ Dayandır";logEvent("Avto Test başladı.");
- const demoNames=["orxan_usta","aylin_m","elvin26","nigar_live","tural_99"],demoChats=["Salam!","M güclənsin","Əla oyundur!","Buz arena 🔥","K irəli"];
+ const demoNames=["orxan_usta","aylin_m","elvin26","nigar_live","tural_99"],demoChats=["Salam!","M güclənsin","Əla oyundur!","Buz arena ❄","K irəli"];
  autoSimTimer=setInterval(()=>{
   const u=demoNames[Math.floor(Math.random()*demoNames.length)];
   if(state.game==="ice"){setIceBubble(u,demoChats[Math.floor(Math.random()*demoChats.length)],Math.random()>.6,state.rules.rose)}
