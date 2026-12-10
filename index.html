@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ORXAN LIVE GAMES — Canlı Yayın Oyun Platforması</title>
+<style>
+  :root {
+    --bg: #070912;
+    --panel: #11162a;
+    --panel-2: #171e38;
+    --border: rgba(255,255,255,0.1);
+    --text: #f3f6ff;
+    --muted: #9aa6c7;
+    --blue: #2f80ed;
+    --red: #eb3b5a;
+    --green: #20bf6b;
+    --gold: #f7b731;
+    --cyan: #2bcbba;
+    --purple: #8854d0;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0b1021 0%, #070912 100%);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 12px;
+    background: rgba(14, 20, 38, 0.94);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+
+  .brand-box {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 7px 9px;
+    cursor: pointer;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .btn-connect {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(47, 128, 237, 0.18);
+    border-color: rgba(47, 128, 237, 0.45);
+  }
+
+  .btn-connect.live {
+    background: rgba(32, 191, 107, 0.22);
+    border-color: rgba(32, 191, 107, 0.65);
+    color: #9ff5c6;
+  }
+
+  .btn-connect.err {
+    background: rgba(235, 59, 90, 0.2);
+    border-color: rgba(235, 59, 90, 0.55);
+    color: #ff9eb0;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  .btn-connect.live .dot {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .btn-connect.err .dot {
+    background: var(--red);
+  }
+
+  .game-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(10, 14, 28, 0.85);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 8px 6px;
+    font-size: 11px;
+    text-align: center;
+    background: var(--panel);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #2f80ed, #8854d0);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .stage {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .arena-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .arena-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .team-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pill-1 {
+    background: rgba(47, 128, 237, 0.22);
+    color: #8cc0ff;
+    border: 1px solid rgba(47, 128, 237, 0.45);
+  }
+
+  .pill-2 {
+    background: rgba(235, 59, 90, 0.22);
+    color: #ff9cb0;
+    border: 1px solid rgba(235, 59, 90, 0.45);
+  }
+
+  .tug-track {
+    position: relative;
+    height: 76px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(47,128,237,0.18), rgba(255,255,255,0.04) 50%, rgba(235,59,90,0.18));
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .center-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: rgba(247, 183, 49, 0.65);
+    transform: translateX(-50%);
+  }
+
+  .rope-marker {
+    position: relative;
+    z-index: 2;
+    background: #1b2442;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: transform 0.22s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .meter-bar {
+    margin-top: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--red);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .meter-fill-1 {
+    height: 100%;
+    width: 50%;
+    background: var(--blue);
+    transition: width 0.22s ease;
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .race-lane {
+    margin-bottom: 8px;
+  }
+
+  .race-lane:last-child {
+    margin-bottom: 0;
+  }
+
+  .race-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 3px;
+    color: var(--muted);
+  }
+
+  .race-track {
+    height: 24px;
+    border-radius: 8px;
+    background: #0b1020;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .race-car {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 18px;
+    min-width: 28px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    color: #06101c;
+    font-size: 10px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.22s ease;
+  }
+
+  .boss-hp-wrap {
+    height: 16px;
+    border-radius: 999px;
+    background: #1d1429;
+    border: 1px solid rgba(235, 59, 90, 0.4);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .boss-hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #eb3b5a, #f7b731);
+    transition: width 0.22s ease;
+  }
+
+  .boss-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .rules-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .studio-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .studio-title {
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .btn-blue { background: rgba(47, 128, 237, 0.24); border-color: rgba(47, 128, 237, 0.5); }
+  .btn-red { background: rgba(235, 59, 90, 0.24); border-color: rgba(235, 59, 90, 0.5); }
+  .btn-green { background: rgba(32, 191, 107, 0.24); border-color: rgba(32, 191, 107, 0.5); }
+  .btn-gold { background: rgba(247, 183, 49, 0.22); border-color: rgba(247, 183, 49, 0.5); color: #ffe28a; }
+
+  .log-box {
+    background: #080c18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #c8d3f5;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 14, 0.82);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 410px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #10162b;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #090d1a;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .link-preview {
+    font-size: 10px;
+    word-break: break-all;
+    background: #080c18;
+    border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 9px;
+    padding: 8px;
+    color: #9be7ff;
+  }
+
+  .live-mode .hide-on-live {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app-shell">
+  <header class="topbar">
+    <div class="brand-box">
+      <div id="uiTitle" class="brand-title">ORXAN LIVE GAMES</div>
+      <div id="uiSub" class="brand-sub">Otaq: ORXAN01 • Mavi vs Qırmızı</div>
+    </div>
+    <div class="top-actions">
+      <button id="btnOpenConnect" class="btn-connect" onclick="openModal('connectModal')">
+        <span class="dot"></span><span id="connLabel">Qoşul</span>
+      </button>
+      <button class="hide-on-live" onclick="openModal('settingsModal')">⚙ Ayar</button>
+      <button id="btnSound" class="hide-on-live" onclick="toggleSound()">🔊</button>
+      <button id="btnLiveMode" onclick="toggleLiveMode()">📺 Yayın</button>
+    </div>
+  </header>
+
+  <nav class="game-tabs hide-on-live">
+    <button id="tab-tug" class="tab-btn active" onclick="switchGame('tug')">🪢 Halat Savaşı</button>
+    <button id="tab-race" class="tab-btn" onclick="switchGame('race')">🏎 Avto Yarış</button>
+    <button id="tab-boss" class="tab-btn" onclick="switchGame('boss')">🐉 Boss Döyüşü</button>
+  </nav>
+
+  <main class="stage">
+    <!-- HALAT SAVAŞI -->
+    <section id="game-tug" class="arena-card">
+      <div class="arena-header">
+        <span id="tugTeam1Name" class="team-pill pill-1">MAVİ (M)</span>
+        <span id="tugEffectBadge" style="font-size:11px;font-weight:800;color:var(--gold);"></span>
+        <span id="tugTeam2Name" class="team-pill pill-2">QIRMIZI (K)</span>
+      </div>
+      <div class="tug-track">
+        <div class="center-line"></div>
+        <div id="ropeMarker" class="rope-marker">⚖ 0</div>
+      </div>
+      <div class="meter-bar">
+        <div id="tugBar1" class="meter-fill-1"></div>
+      </div>
+      <div class="score-row">
+        <span id="tugScore1" style="color:#8cc0ff;">0</span>
+        <span id="tugLeader" style="color:var(--muted);">Bərabər</span>
+        <span id="tugScore2" style="color:#ff9cb0;">0</span>
+      </div>
+    </section>
+
+    <!-- AVTO YARIŞ -->
+    <section id="game-race" class="arena-card" style="display:none;">
+      <div class="arena-header">
+        <span style="font-size:12px;font-weight:800;">🏁 Avto Yarış (Komandalar: 1, 2, 3, 4)</span>
+        <button class="hide-on-live" onclick="resetRace()">Sıfırla</button>
+      </div>
+      <div id="raceLanes"></div>
+    </section>
+
+    <!-- BOSS DÖYÜŞÜ -->
+    <section id="game-boss" class="arena-card" style="display:none;">
+      <div class="arena-header">
+        <span style="font-size:12px;font-weight:800;">🐉 Qaranlıq Boss</span>
+        <span id="bossStatusText" style="font-size:11px;font-weight:800;color:var(--gold);">Aktiv</span>
+      </div>
+      <div class="boss-hp-wrap">
+        <div id="bossHpFill" class="boss-hp-fill"></div>
+      </div>
+      <div class="boss-stats">
+        <span id="bossHpLabel">HP: 1000 / 1000</span>
+        <span id="bossDmgLabel">Zərbə: 0</span>
+      </div>
+      <div class="score-row">
+        <span id="bossTeam1Dmg" style="color:#8cc0ff;">Mavi: 0</span>
+        <span id="bossTeam2Dmg" style="color:#ff9cb0;">Qırmızı: 0</span>
+      </div>
+    </section>
+
+    <!-- QAYDALAR -->
+    <div id="rulesBanner" class="rules-banner"></div>
+
+    <!-- CANLI YAYIN İDARƏ STUDİYASI -->
+    <section class="studio-card hide-on-live">
+      <div class="studio-title">
+        <span>🎮 Canlı İdarə və Test Studiyası</span>
+        <button onclick="resetCurrentGame()">Oyunu Sıfırla</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.rose)">+ Gül (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.rose)">+ Gül (K)</button>
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.heart)">+ Kalp (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.heart)">+ Kalp (K)</button>
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.donut)">+ Donut (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.donut)">+ Donut (K)</button>
+      </div>
+      <div class="grid-3">
+        <button class="btn-gold" onclick="triggerTurbo('M')">⚡ TURBO M</button>
+        <button class="btn-gold" onclick="triggerTurbo('K')">⚡ TURBO K</button>
+        <button class="btn-green" id="btnAutoSim" onclick="toggleAutoSim()">▶ Avto Test</button>
+      </div>
+      <div class="grid-3">
+        <button onclick="applyCommand('1', state.rules.rose)">🏎 Maşın 1</button>
+        <button onclick="applyCommand('2', state.rules.rose)">🏎 Maşın 2</button>
+        <button onclick="applyCommand('3', state.rules.rose)">🏎 Maşın 3</button>
+      </div>
+      <div class="grid-2">
+        <button onclick="applyCommand('4', state.rules.rose)">🏎 Maşın 4</button>
+        <button onclick="freezeTeam('K')">❄ Rəqibi Dondur</button>
+      </div>
+      <div class="log-box" id="eventLog">Sistem hazırdır. Bağlantını yoxlaya və ya test düymələri ilə oyunu idarə edə bilərsən.</div>
+    </section>
+  </main>
+</div>
+
+<!-- BAĞLANTI MODALI -->
+<div id="connectModal" class="modal-backdrop" onclick="backdropClose(event, 'connectModal')">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div class="modal-title">📡 TikTok Live Bağlantı Mərkəzi</div>
+      <button onclick="closeModal('connectModal')">✕</button>
+    </div>
+
+    <div>
+      <label>1. TikTok İstifadəçi Adı (@username)</label>
+      <input id="inpUsername" type="text" placeholder="@o_r_x_a_n49" />
+    </div>
+
+    <div>
+      <label>2. WebSocket Körpü Ünvanı (wss://... və ya ws://...)</label>
+      <input id="inpWsUrl" type="text" placeholder="wss://websocket.tik.tools/?username={username}" />
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+      <input id="chkAutoRetry" type="checkbox" checked style="width:auto;" />
+      <label for="chkAutoRetry" style="margin:0;color:var(--text);">Xəta olduqda 5 saniyədən bir avtomatik yenidən yoxla</label>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn-green" onclick="connectSocket()">▶ Qoşul</button>
+      <button class="btn-red" onclick="disconnectSocket()">■ Bağlantını Dayandır</button>
+    </div>
+
+    <div class="rules-banner">
+      Qeyd: Əgər açıq <code>wss://</code> körpü ünvanı cavab vermirsə və ya xəta göstərirsə, səhifəni bağlamadan <strong>Canlı İdarə və Test Studiyası</strong> ilə yayımı davam etdirə bilərsən.
+    </div>
+
+    <div>
+      <label>Son Siqnallar / Jurnal</label>
+      <div id="connLog" class="log-box">Hələ bağlantı cəhdi edilməyib.</div>
+    </div>
+  </div>
+</div>
+
+<!-- AYARLAR VƏ PAYLAŞIM MODALI -->
+<div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div>
+      <button onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div>
+      <label>Yayın / Kanal Başlığı</label>
+      <input id="inpTitle" type="text" />
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Otaq Kodu</label>
+        <input id="inpRoom" type="text" />
+      </div>
+      <div>
+        <label>Başlanğıc Oyun</label>
+        <select id="inpGame">
+          <option value="tug">Halat Savaşı</option>
+          <option value="race">Avto Yarış</option>
+          <option value="boss">Boss Döyüşü</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Komanda 1 Adı (M)</label>
+        <input id="inpTeam1" type="text" />
+      </div>
+      <div>
+        <label>Komanda 2 Adı (K)</label>
+        <input id="inpTeam2" type="text" />
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label>Gül Gücü</label>
+        <input id="inpRose" type="number" min="1" />
+      </div>
+      <div>
+        <label>Kalp Gücü</label>
+        <input id="inpHeart" type="number" min="1" />
+      </div>
+      <div>
+        <label>Donut Gücü</label>
+        <input id="inpDonut" type="number" min="1" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>TURBO Həddi</label>
+        <input id="inpTurbo" type="number" min="10" />
+      </div>
+      <div>
+        <label>Dondur Həddi</label>
+        <input id="inpFreeze" type="number" min="10" />
+      </div>
+    </div>
+
+    <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button>
+
+    <div>
+      <label>Paylaşılan Link</label>
+      <div id="shareLinkBox" class="link-preview"></div>
+    </div>
+
+    <button class="btn-blue" onclick="copyShareLink()">📋 Linki Kopyala</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STATE = {
+  title: "ORXAN LIVE GAMES",
+  room: "ORXAN01",
+  team1: "MAVİ",
+  team2: "QIRMIZI",
+  username: "@o_r_x_a_n49",
+  wsUrl: "wss://websocket.tik.tools/?username={username}",
+  game: "tug",
+  sound: true,
+  autoRetry: true,
+  rules: {
+    rose: 15,
+    heart: 50,
+    donut: 180,
+    turbo: 100,
+    freeze: 500
+  }
+};
+
+function readUrlParams() {
+  const p = new URLSearchParams(window.location.search);
+  const num = (k, def) => {
+    const v = Number(p.get(k));
+    return Number.isFinite(v) && v > 0 ? v : def;
+  };
+  return {
+    title: p.get("title") || DEFAULT_STATE.title,
+    room: p.get("room") || DEFAULT_STATE.room,
+    team1: p.get("c1") || DEFAULT_STATE.team1,
+    team2: p.get("c2") || DEFAULT_STATE.team2,
+    username: p.get("user") || DEFAULT_STATE.username,
+    wsUrl: p.get("ws") || DEFAULT_STATE.wsUrl,
+    game: ["tug", "race", "boss"].includes(p.get("game")) ? p.get("game") : DEFAULT_STATE.game,
+    sound: DEFAULT_STATE.sound,
+    autoRetry: DEFAULT_STATE.autoRetry,
+    rules: {
+      rose: num("rose", DEFAULT_STATE.rules.rose),
+      heart: num("heart", DEFAULT_STATE.rules.heart),
+      donut: num("donut", DEFAULT_STATE.rules.donut),
+      turbo: num("turbo", DEFAULT_STATE.rules.turbo),
+      freeze: num("freeze", DEFAULT_STATE.rules.freeze)
+    }
+  };
+}
+
+let state = readUrlParams();
+let socket = null;
+let retryTimer = null;
+let manualDisconnect = false;
+let autoSimTimer = null;
+
+let gameData = {
+  tugDiff: 0,
+  score1: 0,
+  score2: 0,
+  turboMult1: 1,
+  turboMult2: 1,
+  frozenTeam: null,
+  racePos: [0, 0, 0, 0],
+  bossHp: 1000,
+  bossMaxHp: 1000,
+  bossDmg1: 0,
+  bossDmg2: 0
+};
+
+function beep(freq = 520, duration = 0.08) {
+  if (!state.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.value = 0.06;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (_) {}
+}
+
+function logEvent(msg) {
+  const el = document.getElementById("eventLog");
+  const time = new Date().toLocaleTimeString("az-AZ", { hour12: false });
+  el.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + el.innerHTML;
+}
+
+function logConn(msg) {
+  const el = document.getElementById("connLog");
+  const time = new Date().toLocaleTimeString("az-AZ", { hour12: false });
+  el.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + el.innerHTML;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function buildShareUrl() {
+  const base = window.location.href.split("?")[0];
+  const params = new URLSearchParams({
+    room: state.room,
+    title: state.title,
+    c1: state.team1,
+    c2: state.team2,
+    user: state.username,
+    ws: state.wsUrl,
+    game: state.game,
+    rose: String(state.rules.rose),
+    heart: String(state.rules.heart),
+    donut: String(state.rules.donut),
+    turbo: String(state.rules.turbo),
+    freeze: String(state.rules.freeze)
+  });
+  return `${base}?${params.toString()}`;
+}
+
+function renderAll() {
+  document.getElementById("uiTitle").textContent = state.title;
+  document.getElementById("uiSub").textContent = `Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;
+  document.getElementById("tugTeam1Name").textContent = `${state.team1} (M)`;
+  document.getElementById("tugTeam2Name").textContent = `${state.team2} (K)`;
+  document.getElementById("btnSound").textContent = state.sound ? "🔊" : "🔇";
+
+  document.getElementById("rulesBanner").innerHTML =
+    `<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze}`;
+
+  ["tug", "race", "boss"].forEach(g => {
+    document.getElementById("tab-" + g).classList.toggle("active", state.game === g);
+    document.getElementById("game-" + g).style.display = state.game === g ? "block" : "none";
+  });
+
+  renderTug();
+  renderRace();
+  renderBoss();
+  fillFormInputs();
+}
+
+function renderTug() {
+  const clamped = Math.max(-100, Math.min(100, gameData.tugDiff));
+  const pct1 = 50 + clamped / 2;
+  document.getElementById("tugBar1").style.width = `${pct1}%`;
+  document.getElementById("ropeMarker").style.transform = `translateX(${clamped * 1.15}px)`;
+  document.getElementById("ropeMarker").textContent = `⚖ ${clamped > 0 ? "+" + clamped : clamped}`;
+  document.getElementById("tugScore1").textContent = `${state.team1}: ${gameData.score1}`;
+  document.getElementById("tugScore2").textContent = `${state.team2}: ${gameData.score2}`;
+
+  const leaderEl = document.getElementById("tugLeader");
+  if (clamped > 5) leaderEl.textContent = `${state.team1} öndədir`;
+  else if (clamped < -5) leaderEl.textContent = `${state.team2} öndədir`;
+  else leaderEl.textContent = "Bərabər";
+
+  let eff = "";
+  if (gameData.turboMult1 > 1) eff += `⚡${state.team1} x2 `;
+  if (gameData.turboMult2 > 1) eff += `⚡${state.team2} x2 `;
+  if (gameData.frozenTeam) eff += `❄ ${gameData.frozenTeam} donub`;
+  document.getElementById("tugEffectBadge").textContent = eff.trim();
+}
+
+function renderRace() {
+  const container = document.getElementById("raceLanes");
+  container.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const pos = Math.min(100, gameData.racePos[i]);
+    const lane = document.createElement("div");
+    lane.className = "race-lane";
+    lane.innerHTML = `
+      <div class="race-label"><span>Komanda ${i + 1} (Komanda: ${i + 1})</span><span>${Math.round(pos)}%</span></div>
+      <div class="race-track"><div class="race-car" style="left:calc(${pos}% - 26px);">🏎 ${i + 1}</div></div>
+    `;
+    container.appendChild(lane);
+  }
+}
+
+function renderBoss() {
+  const hpPct = Math.max(0, (gameData.bossHp / gameData.bossMaxHp) * 100);
+  document.getElementById("bossHpFill").style.width = `${hpPct}%`;
+  document.getElementById("bossHpLabel").textContent = `HP: ${Math.max(0, Math.round(gameData.bossHp))} / ${gameData.bossMaxHp}`;
+  document.getElementById("bossDmgLabel").textContent = `Zərbə: ${gameData.bossDmg1 + gameData.bossDmg2}`;
+  document.getElementById("bossTeam1Dmg").textContent = `${state.team1}: ${gameData.bossDmg1}`;
+  document.getElementById("bossTeam2Dmg").textContent = `${state.team2}: ${gameData.bossDmg2}`;
+  document.getElementById("bossStatusText").textContent = gameData.bossHp <= 0 ? "Məğlub edildi!" : "Aktiv";
+}
+
+function applyCommand(cmd, points) {
+  const clean = String(cmd || "").trim().toUpperCase();
+  const val = Number(points) || state.rules.rose;
+
+  if (clean === "M") {
+    if (gameData.frozenTeam === "M") {
+      logEvent(`${state.team1} dondurulub, hərəkət bloklandı.`);
+      return;
+    }
+    const gained = val * gameData.turboMult1;
+    gameData.score1 += gained;
+    gameData.tugDiff = Math.min(100, gameData.tugDiff + gained * 0.35);
+    gameData.bossDmg1 += gained;
+    gameData.bossHp = Math.max(0, gameData.bossHp - gained);
+    beep(580, 0.07);
+    logEvent(`${state.team1} (+${gained}) komandası gücləndi.`);
+  } else if (clean === "K") {
+    if (gameData.frozenTeam === "K") {
+      logEvent(`${state.team2} dondurulub, hərəkət bloklandı.`);
+      return;
+    }
+    const gained = val * gameData.turboMult2;
+    gameData.score2 += gained;
+    gameData.tugDiff = Math.max(-100, gameData.tugDiff - gained * 0.35);
+    gameData.bossDmg2 += gained;
+    gameData.bossHp = Math.max(0, gameData.bossHp - gained);
+    beep(460, 0.07);
+    logEvent(`${state.team2} (+${gained}) komandası gücləndi.`);
+  } else if (["1", "2", "3", "4"].includes(clean)) {
+    const idx = Number(clean) - 1;
+    gameData.racePos[idx] = Math.min(100, gameData.racePos[idx] + Math.max(4, val * 0.45));
+    beep(650, 0.06);
+    logEvent(`Komanda ${clean} irəlilədi (${Math.round(gameData.racePos[idx])}%).`);
+  }
+
+  renderTug();
+  renderRace();
+  renderBoss();
+}
+
+function triggerTurbo(side) {
+  beep(820, 0.12);
+  if (side === "M") {
+    gameData.turboMult1 = 2;
+    logEvent(`${state.team1} üçün TURBO x2 aktiv oldu (8 san).`);
+    setTimeout(() => { gameData.turboMult1 = 1; renderTug(); }, 8000);
+  } else {
+    gameData.turboMult2 = 2;
+    logEvent(`${state.team2} üçün TURBO x2 aktiv oldu (8 san).`);
+    setTimeout(() => { gameData.turboMult2 = 1; renderTug(); }, 8000);
+  }
+  renderTug();
+}
+
+function freezeTeam(side) {
+  gameData.frozenTeam = side;
+  const label = side === "K" ? state.team2 : state.team1;
+  beep(320, 0.12);
+  logEvent(`${label} 6 saniyəlik donduruldu!`);
+  renderTug();
+  setTimeout(() => {
+    if (gameData.frozenTeam === side) {
+      gameData.frozenTeam = null;
+      renderTug();
+    }
+  }, 6000);
+}
+
+function resetRace() {
+  gameData.racePos = [0, 0, 0, 0];
+  renderRace();
+  logEvent("Avto Yarış sıfırlandı.");
+}
+
+function resetCurrentGame() {
+  gameData = {
+    tugDiff: 0,
+    score1: 0,
+    score2: 0,
+    turboMult1: 1,
+    turboMult2: 1,
+    frozenTeam: null,
+    racePos: [0, 0, 0, 0],
+    bossHp: 1000,
+    bossMaxHp: 1000,
+    bossDmg1: 0,
+    bossDmg2: 0
+  };
+  renderAll();
+  logEvent("Oyun vəziyyəti sıfırlandı.");
+}
+
+function toggleAutoSim() {
+  const btn = document.getElementById("btnAutoSim");
+  if (autoSimTimer) {
+    clearInterval(autoSimTimer);
+    autoSimTimer = null;
+    btn.textContent = "▶ Avto Test";
+    logEvent("Avto Test dayandırıldı.");
+    return;
+  }
+  btn.textContent = "⏸ Dayandır";
+  logEvent("Avto Test başladıldı.");
+  autoSimTimer = setInterval(() => {
+    if (state.game === "race") {
+      const car = String(Math.floor(Math.random() * 4) + 1);
+      applyCommand(car, state.rules.rose);
+    } else {
+      const side = Math.random() > 0.5 ? "M" : "K";
+      applyCommand(side, state.rules.rose);
+    }
+  }, 1100);
+}
+
+function switchGame(g) {
+  state.game = g;
+  renderAll();
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  renderAll();
+}
+
+function toggleLiveMode() {
+  document.getElementById("app").classList.toggle("live-mode");
+}
+
+function openModal(id) {
+  fillFormInputs();
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function backdropClose(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+function fillFormInputs() {
+  document.getElementById("inpUsername").value = state.username;
+  document.getElementById("inpWsUrl").value = state.wsUrl;
+  document.getElementById("chkAutoRetry").checked = state.autoRetry;
+  document.getElementById("inpTitle").value = state.title;
+  document.getElementById("inpRoom").value = state.room;
+  document.getElementById("inpGame").value = state.game;
+  document.getElementById("inpTeam1").value = state.team1;
+  document.getElementById("inpTeam2").value = state.team2;
+  document.getElementById("inpRose").value = state.rules.rose;
+  document.getElementById("inpHeart").value = state.rules.heart;
+  document.getElementById("inpDonut").value = state.rules.donut;
+  document.getElementById("inpTurbo").value = state.rules.turbo;
+  document.getElementById("inpFreeze").value = state.rules.freeze;
+  document.getElementById("shareLinkBox").textContent = buildShareUrl();
+}
+
+function saveSettingsAndLink() {
+  state.title = document.getElementById("inpTitle").value.trim() || DEFAULT_STATE.title;
+  state.room = document.getElementById("inpRoom").value.trim() || DEFAULT_STATE.room;
+  state.game = document.getElementById("inpGame").value;
+  state.team1 = document.getElementById("inpTeam1").value.trim() || DEFAULT_STATE.team1;
+  state.team2 = document.getElementById("inpTeam2").value.trim() || DEFAULT_STATE.team2;
+
+  const posInt = (id, def) => {
+    const n = Number(document.getElementById(id).value);
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : def;
+  };
+
+  state.rules.rose = posInt("inpRose", DEFAULT_STATE.rules.rose);
+  state.rules.heart = posInt("inpHeart", DEFAULT_STATE.rules.heart);
+  state.rules.donut = posInt("inpDonut", DEFAULT_STATE.rules.donut);
+  state.rules.turbo = posInt("inpTurbo", DEFAULT_STATE.rules.turbo);
+  state.rules.freeze = posInt("inpFreeze", DEFAULT_STATE.rules.freeze);
+
+  const newUrl = buildShareUrl();
+  try {
+    window.history.replaceState({}, "", newUrl);
+  } catch (_) {}
+
+  renderAll();
+  logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.");
+}
+
+function copyShareLink() {
+  const link = buildShareUrl();
+  document.getElementById("shareLinkBox").textContent = link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      alert("Link kopyalandı!");
+    }).catch(() => {});
+  }
+}
+
+function setConnBadge(mode, label) {
+  const btn = document.getElementById("btnOpenConnect");
+  btn.classList.remove("live", "err");
+  if (mode) btn.classList.add(mode);
+  document.getElementById("connLabel").textContent = label;
+}
+
+function clearRetryTimer() {
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+}
+
+function scheduleRetry(cleanUser) {
+  clearRetryTimer();
+  state.autoRetry = document.getElementById("chkAutoRetry").checked;
+  if (!state.autoRetry || manualDisconnect) return;
+  retryTimer = setTimeout(() => {
+    if (!manualDisconnect) {
+      logConn(`Avtomatik yenidən cəhd edilir (@${cleanUser})...`);
+      connectSocket(true);
+    }
+  }, 5000);
+}
+
+function connectSocket(isRetry = false) {
+  manualDisconnect = false;
+  clearRetryTimer();
+  if (socket) {
+    try { socket.close(); } catch (_) {}
+    socket = null;
+  }
+
+  const rawUser = document.getElementById("inpUsername").value.trim() || "@o_r_x_a_n49";
+  const cleanUser = rawUser.startsWith("@") ? rawUser.slice(1) : rawUser;
+  const rawWs = document.getElementById("inpWsUrl").value.trim();
+  state.autoRetry = document.getElementById("chkAutoRetry").checked;
+
+  state.username = "@" + cleanUser;
+  state.wsUrl = rawWs;
+
+  const endpoint = rawWs.replaceAll("{username}", encodeURIComponent(cleanUser));
+  setConnBadge("", "Qoşulur...");
+  if (!isRetry) logConn(`Qoşulur: ${endpoint}`);
+
+  try {
+    socket = new WebSocket(endpoint);
+  } catch (err) {
+    setConnBadge("err", "Xəta");
+    logConn(`XƏTA: Bağlantı yaradıla bilmədi (${err.message})`);
+    scheduleRetry(cleanUser);
+    return;
+  }
+
+  socket.onopen = () => {
+    clearRetryTimer();
+    setConnBadge("live", `CANLI: @${cleanUser}`);
+    logConn(`CANLI bağlantı quruldu (@${cleanUser}).`);
+    logEvent(`WebSocket aktivdir: @${cleanUser}`);
+  };
+
+  socket.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      if (data.command) {
+        applyCommand(data.command, data.points || state.rules.rose);
+      } else if (data.comment) {
+        applyCommand(data.comment, state.rules.rose);
+      }
+    } catch (_) {
+      applyCommand(ev.data, state.rules.rose);
+    }
+  };
+
+  socket.onerror = () => {
+    setConnBadge("err", "Xəta");
+    logConn("XƏTA: WebSocket serverinə qoşulmaq mümkün olmadı.");
+    scheduleRetry(cleanUser);
+  };
+
+  socket.onclose = () => {
+    if (!manualDisconnect && document.getElementById("btnOpenConnect").classList.contains("live")) {
+      setConnBadge("", "Bağlandı");
+    }
+    logConn("Bağlantı bağlandı.");
+    scheduleRetry(cleanUser);
+  };
+}
+
+function disconnectSocket(silent = false) {
+  manualDisconnect = true;
+  clearRetryTimer();
+  if (socket) {
+    try { socket.close(); } catch (_) {}
+    socket = null;
+  }
+  setConnBadge("", "Qoşul");
+  if (!silent) logConn("Bağlantı dayandırıldı.");
+}
+
+renderAll();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ORXAN LIVE GAMES — Canlı Yayın Oyun Platforması</title>
+<style>
+  :root {
+    --bg: #070912;
+    --panel: #11162a;
+    --panel-2: #171e38;
+    --border: rgba(255,255,255,0.1);
+    --text: #f3f6ff;
+    --muted: #9aa6c7;
+    --blue: #2f80ed;
+    --red: #eb3b5a;
+    --green: #20bf6b;
+    --gold: #f7b731;
+    --cyan: #2bcbba;
+    --purple: #8854d0;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0b1021 0%, #070912 100%);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 12px;
+    background: rgba(14, 20, 38, 0.94);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+
+  .brand-box {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 7px 9px;
+    cursor: pointer;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .btn-connect {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(47, 128, 237, 0.18);
+    border-color: rgba(47, 128, 237, 0.45);
+  }
+
+  .btn-connect.live {
+    background: rgba(32, 191, 107, 0.22);
+    border-color: rgba(32, 191, 107, 0.65);
+    color: #9ff5c6;
+  }
+
+  .btn-connect.err {
+    background: rgba(235, 59, 90, 0.2);
+    border-color: rgba(235, 59, 90, 0.55);
+    color: #ff9eb0;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  .btn-connect.live .dot {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .btn-connect.err .dot {
+    background: var(--red);
+  }
+
+  .game-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(10, 14, 28, 0.85);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 8px 6px;
+    font-size: 11px;
+    text-align: center;
+    background: var(--panel);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #2f80ed, #8854d0);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .stage {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .arena-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .arena-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .team-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pill-1 {
+    background: rgba(47, 128, 237, 0.22);
+    color: #8cc0ff;
+    border: 1px solid rgba(47, 128, 237, 0.45);
+  }
+
+  .pill-2 {
+    background: rgba(235, 59, 90, 0.22);
+    color: #ff9cb0;
+    border: 1px solid rgba(235, 59, 90, 0.45);
+  }
+
+  .tug-track {
+    position: relative;
+    height: 76px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(47,128,237,0.18), rgba(255,255,255,0.04) 50%, rgba(235,59,90,0.18));
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .center-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: rgba(247, 183, 49, 0.65);
+    transform: translateX(-50%);
+  }
+
+  .rope-marker {
+    position: relative;
+    z-index: 2;
+    background: #1b2442;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: transform 0.22s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .meter-bar {
+    margin-top: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--red);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .meter-fill-1 {
+    height: 100%;
+    width: 50%;
+    background: var(--blue);
+    transition: width 0.22s ease;
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .race-lane {
+    margin-bottom: 8px;
+  }
+
+  .race-lane:last-child {
+    margin-bottom: 0;
+  }
+
+  .race-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 3px;
+    color: var(--muted);
+  }
+
+  .race-track {
+    height: 24px;
+    border-radius: 8px;
+    background: #0b1020;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .race-car {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 18px;
+    min-width: 28px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    color: #06101c;
+    font-size: 10px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.22s ease;
+  }
+
+  .boss-hp-wrap {
+    height: 16px;
+    border-radius: 999px;
+    background: #1d1429;
+    border: 1px solid rgba(235, 59, 90, 0.4);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .boss-hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #eb3b5a, #f7b731);
+    transition: width 0.22s ease;
+  }
+
+  .boss-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .rules-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .studio-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .studio-title {
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .btn-blue { background: rgba(47, 128, 237, 0.24); border-color: rgba(47, 128, 237, 0.5); }
+  .btn-red { background: rgba(235, 59, 90, 0.24); border-color: rgba(235, 59, 90, 0.5); }
+  .btn-green { background: rgba(32, 191, 107, 0.24); border-color: rgba(32, 191, 107, 0.5); }
+  .btn-gold { background: rgba(247, 183, 49, 0.22); border-color: rgba(247, 183, 49, 0.5); color: #ffe28a; }
+
+  .log-box {
+    background: #080c18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #c8d3f5;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 14, 0.82);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 410px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #10162b;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #090d1a;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .link-preview {
+    font-size: 10px;
+    word-break: break-all;
+    background: #080c18;
+    border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 9px;
+    padding: 8px;
+    color: #9be7ff;
+  }
+
+  .live-mode .hide-on-live {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app-shell">
+  <header class="topbar">
+    <div class="brand-box">
+      <div id="uiTitle" class="brand-title">ORXAN LIVE GAMES</div>
+      <div id="uiSub" class="brand-sub">Otaq: ORXAN01 • Mavi vs Qırmızı</div>
+    </div>
+    <div class="top-actions">
+      <button id="btnOpenConnect" class="btn-connect" onclick="openModal('connectModal')">
+        <span class="dot"></span><span id="connLabel">Qoşul</span>
+      </button>
+      <button class="hide-on-live" onclick="openModal('settingsModal')">⚙ Ayar</button>
+      <button id="btnSound" class="hide-on-live" onclick="toggleSound()">🔊</button>
+      <button id="btnLiveMode" onclick="toggleLiveMode()">📺 Yayın</button>
+    </div>
+  </header>
+
+  <nav class="game-tabs hide-on-live">
+    <button id="tab-tug" class="tab-btn active" onclick="switchGame('tug')">🪢 Halat Savaşı</button>
+    <button id="tab-race" class="tab-btn" onclick="switchGame('race')">🏎 Avto Yarış</button>
+    <button id="tab-boss" class="tab-btn" onclick="switchGame('boss')">🐉 Boss Döyüşü</button>
+  </nav>
+
+  <main class="stage">
+    <!-- HALAT SAVAŞI -->
+    <section id="game-tug" class="arena-card">
+      <div class="arena-header">
+        <span id="tugTeam1Name" class="team-pill pill-1">MAVİ (M)</span>
+        <span id="tugEffectBadge" style="font-size:11px;font-weight:800;color:var(--gold);"></span>
+        <span id="tugTeam2Name" class="team-pill pill-2">QIRMIZI (K)</span>
+      </div>
+      <div class="tug-track">
+        <div class="center-line"></div>
+        <div id="ropeMarker" class="rope-marker">⚖ 0</div>
+      </div>
+      <div class="meter-bar">
+        <div id="tugBar1" class="meter-fill-1"></div>
+      </div>
+      <div class="score-row">
+        <span id="tugScore1" style="color:#8cc0ff;">0</span>
+        <span id="tugLeader" style="color:var(--muted);">Bərabər</span>
+        <span id="tugScore2" style="color:#ff9cb0;">0</span>
+      </div>
+    </section>
+
+    <!-- AVTO YARIŞ -->
+    <section id="game-race" class="arena-card" style="display:none;">
+      <div class="arena-header">
+        <span style="font-size:12px;font-weight:800;">🏁 Avto Yarış (Komandalar: 1, 2, 3, 4)</span>
+        <button class="hide-on-live" onclick="resetRace()">Sıfırla</button>
+      </div>
+      <div id="raceLanes"></div>
+    </section>
+
+    <!-- BOSS DÖYÜŞÜ -->
+    <section id="game-boss" class="arena-card" style="display:none;">
+      <div class="arena-header">
+        <span style="font-size:12px;font-weight:800;">🐉 Qaranlıq Boss</span>
+        <span id="bossStatusText" style="font-size:11px;font-weight:800;color:var(--gold);">Aktiv</span>
+      </div>
+      <div class="boss-hp-wrap">
+        <div id="bossHpFill" class="boss-hp-fill"></div>
+      </div>
+      <div class="boss-stats">
+        <span id="bossHpLabel">HP: 1000 / 1000</span>
+        <span id="bossDmgLabel">Zərbə: 0</span>
+      </div>
+      <div class="score-row">
+        <span id="bossTeam1Dmg" style="color:#8cc0ff;">Mavi: 0</span>
+        <span id="bossTeam2Dmg" style="color:#ff9cb0;">Qırmızı: 0</span>
+      </div>
+    </section>
+
+    <!-- QAYDALAR -->
+    <div id="rulesBanner" class="rules-banner"></div>
+
+    <!-- CANLI YAYIN İDARƏ STUDİYASI -->
+    <section class="studio-card hide-on-live">
+      <div class="studio-title">
+        <span>🎮 Canlı İdarə və Test Studiyası</span>
+        <button onclick="resetCurrentGame()">Oyunu Sıfırla</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.rose)">+ Gül (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.rose)">+ Gül (K)</button>
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.heart)">+ Kalp (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.heart)">+ Kalp (K)</button>
+        <button class="btn-blue" onclick="applyCommand('M', state.rules.donut)">+ Donut (M)</button>
+        <button class="btn-red" onclick="applyCommand('K', state.rules.donut)">+ Donut (K)</button>
+      </div>
+      <div class="grid-3">
+        <button class="btn-gold" onclick="triggerTurbo('M')">⚡ TURBO M</button>
+        <button class="btn-gold" onclick="triggerTurbo('K')">⚡ TURBO K</button>
+        <button class="btn-green" id="btnAutoSim" onclick="toggleAutoSim()">▶ Avto Test</button>
+      </div>
+      <div class="grid-3">
+        <button onclick="applyCommand('1', state.rules.rose)">🏎 Maşın 1</button>
+        <button onclick="applyCommand('2', state.rules.rose)">🏎 Maşın 2</button>
+        <button onclick="applyCommand('3', state.rules.rose)">🏎 Maşın 3</button>
+      </div>
+      <div class="grid-2">
+        <button onclick="applyCommand('4', state.rules.rose)">🏎 Maşın 4</button>
+        <button onclick="freezeTeam('K')">❄ Rəqibi Dondur</button>
+      </div>
+      <div class="log-box" id="eventLog">Sistem hazırdır. Bağlantını yoxlaya və ya test düymələri ilə oyunu idarə edə bilərsən.</div>
+    </section>
+  </main>
+</div>
+
+<!-- BAĞLANTI MODALI -->
+<div id="connectModal" class="modal-backdrop" onclick="backdropClose(event, 'connectModal')">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div class="modal-title">📡 TikTok Live Bağlantı Mərkəzi</div>
+      <button onclick="closeModal('connectModal')">✕</button>
+    </div>
+
+    <div>
+      <label>1. TikTok İstifadəçi Adı (@username)</label>
+      <input id="inpUsername" type="text" placeholder="@o_r_x_a_n49" />
+    </div>
+
+    <div>
+      <label>2. WebSocket Körpü Ünvanı (wss://... və ya ws://...)</label>
+      <input id="inpWsUrl" type="text" placeholder="wss://websocket.tik.tools/?username={username}" />
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+      <input id="chkAutoRetry" type="checkbox" checked style="width:auto;" />
+      <label for="chkAutoRetry" style="margin:0;color:var(--text);">Xəta olduqda 5 saniyədən bir avtomatik yenidən yoxla</label>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn-green" onclick="connectSocket()">▶ Qoşul</button>
+      <button class="btn-red" onclick="disconnectSocket()">■ Bağlantını Dayandır</button>
+    </div>
+
+    <div class="rules-banner">
+      Qeyd: Əgər açıq <code>wss://</code> körpü ünvanı cavab vermirsə və ya xəta göstərirsə, səhifəni bağlamadan <strong>Canlı İdarə və Test Studiyası</strong> ilə yayımı davam etdirə bilərsən.
+    </div>
+
+    <div>
+      <label>Son Siqnallar / Jurnal</label>
+      <div id="connLog" class="log-box">Hələ bağlantı cəhdi edilməyib.</div>
+    </div>
+  </div>
+</div>
+
+<!-- AYARLAR VƏ PAYLAŞIM MODALI -->
+<div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div>
+      <button onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div>
+      <label>Yayın / Kanal Başlığı</label>
+      <input id="inpTitle" type="text" />
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Otaq Kodu</label>
+        <input id="inpRoom" type="text" />
+      </div>
+      <div>
+        <label>Başlanğıc Oyun</label>
+        <select id="inpGame">
+          <option value="tug">Halat Savaşı</option>
+          <option value="race">Avto Yarış</option>
+          <option value="boss">Boss Döyüşü</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Komanda 1 Adı (M)</label>
+        <input id="inpTeam1" type="text" />
+      </div>
+      <div>
+        <label>Komanda 2 Adı (K)</label>
+        <input id="inpTeam2" type="text" />
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label>Gül Gücü</label>
+        <input id="inpRose" type="number" min="1" />
+      </div>
+      <div>
+        <label>Kalp Gücü</label>
+        <input id="inpHeart" type="number" min="1" />
+      </div>
+      <div>
+        <label>Donut Gücü</label>
+        <input id="inpDonut" type="number" min="1" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>TURBO Həddi</label>
+        <input id="inpTurbo" type="number" min="10" />
+      </div>
+      <div>
+        <label>Dondur Həddi</label>
+        <input id="inpFreeze" type="number" min="10" />
+      </div>
+    </div>
+
+    <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button>
+
+    <div>
+      <label>Paylaşılan Link</label>
+      <div id="shareLinkBox" class="link-preview"></div>
+    </div>
+
+    <button class="btn-blue" onclick="copyShareLink()">📋 Linki Kopyala</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STATE = {
+  title: "ORXAN LIVE GAMES",
+  room: "ORXAN01",
+  team1: "MAVİ",
+  team2: "QIRMIZI",
+  username: "@o_r_x_a_n49",
+  wsUrl: "wss://websocket.tik.tools/?username={username}",
+  game: "tug",
+  sound: true,
+  autoRetry: true,
+  rules: {
+    rose: 15,
+    heart: 50,
+    donut: 180,
+    turbo: 100,
+    freeze: 500
+  }
+};
+
+function readUrlParams() {
+  const p = new URLSearchParams(window.location.search);
+  const num = (k, def) => {
+    const v = Number(p.get(k));
+    return Number.isFinite(v) && v > 0 ? v : def;
+  };
+  return {
+    title: p.get("title") || DEFAULT_STATE.title,
+    room: p.get("room") || DEFAULT_STATE.room,
+    team1: p.get("c1") || DEFAULT_STATE.team1,
+    team2: p.get("c2") || DEFAULT_STATE.team2,
+    username: p.get("user") || DEFAULT_STATE.username,
+    wsUrl: p.get("ws") || DEFAULT_STATE.wsUrl,
+    game: ["tug", "race", "boss"].includes(p.get("game")) ? p.get("game") : DEFAULT_STATE.game,
+    sound: DEFAULT_STATE.sound,
+    autoRetry: DEFAULT_STATE.autoRetry,
+    rules: {
+      rose: num("rose", DEFAULT_STATE.rules.rose),
+      heart: num("heart", DEFAULT_STATE.rules.heart),
+      donut: num("donut", DEFAULT_STATE.rules.donut),
+      turbo: num("turbo", DEFAULT_STATE.rules.turbo),
+      freeze: num("freeze", DEFAULT_STATE.rules.freeze)
+    }
+  };
+}
+
+let state = readUrlParams();
+let socket = null;
+let retryTimer = null;
+let manualDisconnect = false;
+let autoSimTimer = null;
+
+let gameData = {
+  tugDiff: 0,
+  score1: 0,
+  score2: 0,
+  turboMult1: 1,
+  turboMult2: 1,
+  frozenTeam: null,
+  racePos: [0, 0, 0, 0],
+  bossHp: 1000,
+  bossMaxHp: 1000,
+  bossDmg1: 0,
+  bossDmg2: 0
+};
+
+function beep(freq = 520, duration = 0.08) {
+  if (!state.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.value = 0.06;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (_) {}
+}
+
+function logEvent(msg) {
+  const el = document.getElementById("eventLog");
+  const time = new Date().toLocaleTimeString("az-AZ", { hour12: false });
+  el.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + el.innerHTML;
+}
+
+function logConn(msg) {
+  const el = document.getElementById("connLog");
+  const time = new Date().toLocaleTimeString("az-AZ", { hour12: false });
+  el.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + el.innerHTML;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function buildShareUrl() {
+  const base = window.location.href.split("?")[0];
+  const params = new URLSearchParams({
+    room: state.room,
+    title: state.title,
+    c1: state.team1,
+    c2: state.team2,
+    user: state.username,
+    ws: state.wsUrl,
+    game: state.game,
+    rose: String(state.rules.rose),
+    heart: String(state.rules.heart),
+    donut: String(state.rules.donut),
+    turbo: String(state.rules.turbo),
+    freeze: String(state.rules.freeze)
+  });
+  return `${base}?${params.toString()}`;
+}
+
+function renderAll() {
+  document.getElementById("uiTitle").textContent = state.title;
+  document.getElementById("uiSub").textContent = `Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;
+  document.getElementById("tugTeam1Name").textContent = `${state.team1} (M)`;
+  document.getElementById("tugTeam2Name").textContent = `${state.team2} (K)`;
+  document.getElementById("btnSound").textContent = state.sound ? "🔊" : "🔇";
+
+  document.getElementById("rulesBanner").innerHTML =
+    `<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze}`;
+
+  ["tug", "race", "boss"].forEach(g => {
+    document.getElementById("tab-" + g).classList.toggle("active", state.game === g);
+    document.getElementById("game-" + g).style.display = state.game === g ? "block" : "none";
+  });
+
+  renderTug();
+  renderRace();
+  renderBoss();
+  fillFormInputs();
+}
+
+function renderTug() {
+  const clamped = Math.max(-100, Math.min(100, gameData.tugDiff));
+  const pct1 = 50 + clamped / 2;
+  document.getElementById("tugBar1").style.width = `${pct1}%`;
+  document.getElementById("ropeMarker").style.transform = `translateX(${clamped * 1.15}px)`;
+  document.getElementById("ropeMarker").textContent = `⚖ ${clamped > 0 ? "+" + clamped : clamped}`;
+  document.getElementById("tugScore1").textContent = `${state.team1}: ${gameData.score1}`;
+  document.getElementById("tugScore2").textContent = `${state.team2}: ${gameData.score2}`;
+
+  const leaderEl = document.getElementById("tugLeader");
+  if (clamped > 5) leaderEl.textContent = `${state.team1} öndədir`;
+  else if (clamped < -5) leaderEl.textContent = `${state.team2} öndədir`;
+  else leaderEl.textContent = "Bərabər";
+
+  let eff = "";
+  if (gameData.turboMult1 > 1) eff += `⚡${state.team1} x2 `;
+  if (gameData.turboMult2 > 1) eff += `⚡${state.team2} x2 `;
+  if (gameData.frozenTeam) eff += `❄ ${gameData.frozenTeam} donub`;
+  document.getElementById("tugEffectBadge").textContent = eff.trim();
+}
+
+function renderRace() {
+  const container = document.getElementById("raceLanes");
+  container.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const pos = Math.min(100, gameData.racePos[i]);
+    const lane = document.createElement("div");
+    lane.className = "race-lane";
+    lane.innerHTML = `
+      <div class="race-label"><span>Komanda ${i + 1} (Komanda: ${i + 1})</span><span>${Math.round(pos)}%</span></div>
+      <div class="race-track"><div class="race-car" style="left:calc(${pos}% - 26px);">🏎 ${i + 1}</div></div>
+    `;
+    container.appendChild(lane);
+  }
+}
+
+function renderBoss() {
+  const hpPct = Math.max(0, (gameData.bossHp / gameData.bossMaxHp) * 100);
+  document.getElementById("bossHpFill").style.width = `${hpPct}%`;
+  document.getElementById("bossHpLabel").textContent = `HP: ${Math.max(0, Math.round(gameData.bossHp))} / ${gameData.bossMaxHp}`;
+  document.getElementById("bossDmgLabel").textContent = `Zərbə: ${gameData.bossDmg1 + gameData.bossDmg2}`;
+  document.getElementById("bossTeam1Dmg").textContent = `${state.team1}: ${gameData.bossDmg1}`;
+  document.getElementById("bossTeam2Dmg").textContent = `${state.team2}: ${gameData.bossDmg2}`;
+  document.getElementById("bossStatusText").textContent = gameData.bossHp <= 0 ? "Məğlub edildi!" : "Aktiv";
+}
+
+function applyCommand(cmd, points) {
+  const clean = String(cmd || "").trim().toUpperCase();
+  const val = Number(points) || state.rules.rose;
+
+  if (clean === "M") {
+    if (gameData.frozenTeam === "M") {
+      logEvent(`${state.team1} dondurulub, hərəkət bloklandı.`);
+      return;
+    }
+    const gained = val * gameData.turboMult1;
+    gameData.score1 += gained;
+    gameData.tugDiff = Math.min(100, gameData.tugDiff + gained * 0.35);
+    gameData.bossDmg1 += gained;
+    gameData.bossHp = Math.max(0, gameData.bossHp - gained);
+    beep(580, 0.07);
+    logEvent(`${state.team1} (+${gained}) komandası gücləndi.`);
+  } else if (clean === "K") {
+    if (gameData.frozenTeam === "K") {
+      logEvent(`${state.team2} dondurulub, hərəkət bloklandı.`);
+      return;
+    }
+    const gained = val * gameData.turboMult2;
+    gameData.score2 += gained;
+    gameData.tugDiff = Math.max(-100, gameData.tugDiff - gained * 0.35);
+    gameData.bossDmg2 += gained;
+    gameData.bossHp = Math.max(0, gameData.bossHp - gained);
+    beep(460, 0.07);
+    logEvent(`${state.team2} (+${gained}) komandası gücləndi.`);
+  } else if (["1", "2", "3", "4"].includes(clean)) {
+    const idx = Number(clean) - 1;
+    gameData.racePos[idx] = Math.min(100, gameData.racePos[idx] + Math.max(4, val * 0.45));
+    beep(650, 0.06);
+    logEvent(`Komanda ${clean} irəlilədi (${Math.round(gameData.racePos[idx])}%).`);
+  }
+
+  renderTug();
+  renderRace();
+  renderBoss();
+}
+
+function triggerTurbo(side) {
+  beep(820, 0.12);
+  if (side === "M") {
+    gameData.turboMult1 = 2;
+    logEvent(`${state.team1} üçün TURBO x2 aktiv oldu (8 san).`);
+    setTimeout(() => { gameData.turboMult1 = 1; renderTug(); }, 8000);
+  } else {
+    gameData.turboMult2 = 2;
+    logEvent(`${state.team2} üçün TURBO x2 aktiv oldu (8 san).`);
+    setTimeout(() => { gameData.turboMult2 = 1; renderTug(); }, 8000);
+  }
+  renderTug();
+}
+
+function freezeTeam(side) {
+  gameData.frozenTeam = side;
+  const label = side === "K" ? state.team2 : state.team1;
+  beep(320, 0.12);
+  logEvent(`${label} 6 saniyəlik donduruldu!`);
+  renderTug();
+  setTimeout(() => {
+    if (gameData.frozenTeam === side) {
+      gameData.frozenTeam = null;
+      renderTug();
+    }
+  }, 6000);
+}
+
+function resetRace() {
+  gameData.racePos = [0, 0, 0, 0];
+  renderRace();
+  logEvent("Avto Yarış sıfırlandı.");
+}
+
+function resetCurrentGame() {
+  gameData = {
+    tugDiff: 0,
+    score1: 0,
+    score2: 0,
+    turboMult1: 1,
+    turboMult2: 1,
+    frozenTeam: null,
+    racePos: [0, 0, 0, 0],
+    bossHp: 1000,
+    bossMaxHp: 1000,
+    bossDmg1: 0,
+    bossDmg2: 0
+  };
+  renderAll();
+  logEvent("Oyun vəziyyəti sıfırlandı.");
+}
+
+function toggleAutoSim() {
+  const btn = document.getElementById("btnAutoSim");
+  if (autoSimTimer) {
+    clearInterval(autoSimTimer);
+    autoSimTimer = null;
+    btn.textContent = "▶ Avto Test";
+    logEvent("Avto Test dayandırıldı.");
+    return;
+  }
+  btn.textContent = "⏸ Dayandır";
+  logEvent("Avto Test başladıldı.");
+  autoSimTimer = setInterval(() => {
+    if (state.game === "race") {
+      const car = String(Math.floor(Math.random() * 4) + 1);
+      applyCommand(car, state.rules.rose);
+    } else {
+      const side = Math.random() > 0.5 ? "M" : "K";
+      applyCommand(side, state.rules.rose);
+    }
+  }, 1100);
+}
+
+function switchGame(g) {
+  state.game = g;
+  renderAll();
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  renderAll();
+}
+
+function toggleLiveMode() {
+  document.getElementById("app").classList.toggle("live-mode");
+}
+
+function openModal(id) {
+  fillFormInputs();
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function backdropClose(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+function fillFormInputs() {
+  document.getElementById("inpUsername").value = state.username;
+  document.getElementById("inpWsUrl").value = state.wsUrl;
+  document.getElementById("chkAutoRetry").checked = state.autoRetry;
+  document.getElementById("inpTitle").value = state.title;
+  document.getElementById("inpRoom").value = state.room;
+  document.getElementById("inpGame").value = state.game;
+  document.getElementById("inpTeam1").value = state.team1;
+  document.getElementById("inpTeam2").value = state.team2;
+  document.getElementById("inpRose").value = state.rules.rose;
+  document.getElementById("inpHeart").value = state.rules.heart;
+  document.getElementById("inpDonut").value = state.rules.donut;
+  document.getElementById("inpTurbo").value = state.rules.turbo;
+  document.getElementById("inpFreeze").value = state.rules.freeze;
+  document.getElementById("shareLinkBox").textContent = buildShareUrl();
+}
+
+function saveSettingsAndLink() {
+  state.title = document.getElementById("inpTitle").value.trim() || DEFAULT_STATE.title;
+  state.room = document.getElementById("inpRoom").value.trim() || DEFAULT_STATE.room;
+  state.game = document.getElementById("inpGame").value;
+  state.team1 = document.getElementById("inpTeam1").value.trim() || DEFAULT_STATE.team1;
+  state.team2 = document.getElementById("inpTeam2").value.trim() || DEFAULT_STATE.team2;
+
+  const posInt = (id, def) => {
+    const n = Number(document.getElementById(id).value);
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : def;
+  };
+
+  state.rules.rose = posInt("inpRose", DEFAULT_STATE.rules.rose);
+  state.rules.heart = posInt("inpHeart", DEFAULT_STATE.rules.heart);
+  state.rules.donut = posInt("inpDonut", DEFAULT_STATE.rules.donut);
+  state.rules.turbo = posInt("inpTurbo", DEFAULT_STATE.rules.turbo);
+  state.rules.freeze = posInt("inpFreeze", DEFAULT_STATE.rules.freeze);
+
+  const newUrl = buildShareUrl();
+  try {
+    window.history.replaceState({}, "", newUrl);
+  } catch (_) {}
+
+  renderAll();
+  logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.");
+}
+
+function copyShareLink() {
+  const link = buildShareUrl();
+  document.getElementById("shareLinkBox").textContent = link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      alert("Link kopyalandı!");
+    }).catch(() => {});
+  }
+}
+
+function setConnBadge(mode, label) {
+  const btn = document.getElementById("btnOpenConnect");
+  btn.classList.remove("live", "err");
+  if (mode) btn.classList.add(mode);
+  document.getElementById("connLabel").textContent = label;
+}
+
+function clearRetryTimer() {
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+}
+
+function scheduleRetry(cleanUser) {
+  clearRetryTimer();
+  state.autoRetry = document.getElementById("chkAutoRetry").checked;
+  if (!state.autoRetry || manualDisconnect) return;
+  retryTimer = setTimeout(() => {
+    if (!manualDisconnect) {
+      logConn(`Avtomatik yenidən cəhd edilir (@${cleanUser})...`);
+      connectSocket(true);
+    }
+  }, 5000);
+}
+
+function connectSocket(isRetry = false) {
+  manualDisconnect = false;
+  clearRetryTimer();
+  if (socket) {
+    try { socket.close(); } catch (_) {}
+    socket = null;
+  }
+
+  const rawUser = document.getElementById("inpUsername").value.trim() || "@o_r_x_a_n49";
+  const cleanUser = rawUser.startsWith("@") ? rawUser.slice(1) : rawUser;
+  const rawWs = document.getElementById("inpWsUrl").value.trim();
+  state.autoRetry = document.getElementById("chkAutoRetry").checked;
+
+  state.username = "@" + cleanUser;
+  state.wsUrl = rawWs;
+
+  const endpoint = rawWs.replaceAll("{username}", encodeURIComponent(cleanUser));
+  setConnBadge("", "Qoşulur...");
+  if (!isRetry) logConn(`Qoşulur: ${endpoint}`);
+
+  try {
+    socket = new WebSocket(endpoint);
+  } catch (err) {
+    setConnBadge("err", "Xəta");
+    logConn(`XƏTA: Bağlantı yaradıla bilmədi (${err.message})`);
+    scheduleRetry(cleanUser);
+    return;
+  }
+
+  socket.onopen = () => {
+    clearRetryTimer();
+    setConnBadge("live", `CANLI: @${cleanUser}`);
+    logConn(`CANLI bağlantı quruldu (@${cleanUser}).`);
+    logEvent(`WebSocket aktivdir: @${cleanUser}`);
+  };
+
+  socket.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      if (data.command) {
+        applyCommand(data.command, data.points || state.rules.rose);
+      } else if (data.comment) {
+        applyCommand(data.comment, state.rules.rose);
+      }
+    } catch (_) {
+      applyCommand(ev.data, state.rules.rose);
+    }
+  };
+
+  socket.onerror = () => {
+    setConnBadge("err", "Xəta");
+    logConn("XƏTA: WebSocket serverinə qoşulmaq mümkün olmadı.");
+    scheduleRetry(cleanUser);
+  };
+
+  socket.onclose = () => {
+    if (!manualDisconnect && document.getElementById("btnOpenConnect").classList.contains("live")) {
+      setConnBadge("", "Bağlandı");
+    }
+    logConn("Bağlantı bağlandı.");
+    scheduleRetry(cleanUser);
+  };
+}
+
+function disconnectSocket(silent = false) {
+  manualDisconnect = true;
+  clearRetryTimer();
+  if (socket) {
+    try { socket.close(); } catch (_) {}
+    socket = null;
+  }
+  setConnBadge("", "Qoşul");
+  if (!silent) logConn("Bağlantı dayandırıldı.");
+}
+
+renderAll();
+</script>
+</body>
+</html>
