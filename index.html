@@ -33,7 +33,7 @@ html,body{
 }
 .app-shell.in-game{
  background-color:#071224;
- background-size:contain;
+ background-size:cover;
  background-position:center;
  background-repeat:no-repeat;
 }
@@ -175,6 +175,17 @@ button:active{transform:scale(.96)}
 .modal-card{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:#10162b;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .modal-title{font-size:14px;font-weight:800}
+.music-box{
+ background:rgba(8,12,24,.75);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:12px;
+ padding:10px;
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+.music-label{font-size:11px;font-weight:800;color:#bae6fd}
+.music-status{font-size:10px;color:var(--muted);word-break:break-word}
 label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}
 .link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
@@ -257,9 +268,33 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')">
  <div class="modal-card">
   <div class="modal-top">
-   <div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div>
+   <div class="modal-title">⚙ Kanal, Mahnı və Paylaşım Linki</div>
    <button onclick="closeModal('settingsModal')">✕</button>
   </div>
+
+  <div class="music-box">
+   <div class="music-label">1. Telefon Yaddaşından Mahnı Seç və Oxut</div>
+   <input id="inpLocalSong" type="file" accept="audio/*" onchange="handleLocalSongSelect(event)">
+   <div id="localSongStatus" class="music-status">Mahnı seçilməyib</div>
+   <div class="grid-2">
+    <button class="btn-green" onclick="playLocalSong()">▶ Play (Telefon Mahnısı)</button>
+    <button class="btn-red" onclick="stopLocalSong()">■ Dayandır</button>
+   </div>
+  </div>
+
+  <div class="music-box">
+   <div class="music-label">2. YouTube Linki Yapışdır və Oxut</div>
+   <input id="inpYtUrl" type="text" placeholder="https://youtu.be/... və ya youtube.com/watch?v=...">
+   <div id="ytSongStatus" class="music-status">YouTube linki daxil edilməyib</div>
+   <div class="grid-2">
+    <button class="btn-green" onclick="playYoutubeSong()">▶ Play (YouTube)</button>
+    <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
+   </div>
+   <div id="ytPlayerWrap" style="display:none;border-radius:10px;overflow:hidden;border:1px solid var(--border)">
+    <iframe id="ytPlayerFrame" width="100%" height="140" style="border:0;display:block" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+   </div>
+  </div>
+
   <div><label>Yayın / Kanal Başlığı</label><input id="inpTitle"></div>
   <div class="grid-2">
    <div><label>Otaq Kodu</label><input id="inpRoom"></div>
@@ -295,6 +330,7 @@ const DEFAULT_STATE={
  sound:true,
  autoRetry:true,
  bgUrl:"./fon.png",
+ ytUrl:"",
  rules:{rose:15,heart:50,donut:180}
 };
 
@@ -302,25 +338,107 @@ function readUrlParams(){
  const p=new URLSearchParams(location.search);
  const num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};
  const savedBg=localStorage.getItem("orxan_ice_bg")||"";
+ const savedYt=localStorage.getItem("orxan_yt_song")||"";
  return{
   ...DEFAULT_STATE,
   title:p.get("title")||DEFAULT_STATE.title,
   room:p.get("room")||DEFAULT_STATE.room,
   username:p.get("user")||DEFAULT_STATE.username,
   bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,
+  ytUrl:p.get("yt")||savedYt||DEFAULT_STATE.ytUrl,
   rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}
  };
 }
 
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
 let isGameActive=false;
-const CAMERA_ZOOM=0.88;
 let gameData={
  iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null
 };
 let arenaView={w:360,h:480,dpr:1};
 let customBgImg=null;
 let activeBgResolvedUrl="./fon.png";
+
+const localAudio=new Audio();
+localAudio.loop=true;
+let localSongName="";
+let localSongObjectUrl="";
+
+function handleLocalSongSelect(ev){
+ const file=ev.target.files&&ev.target.files[0];
+ if(!file)return;
+ if(localSongObjectUrl){try{URL.revokeObjectURL(localSongObjectUrl)}catch(e){}}
+ localSongObjectUrl=URL.createObjectURL(file);
+ localSongName=file.name;
+ localAudio.src=localSongObjectUrl;
+ document.getElementById("localSongStatus").textContent="Seçildi: "+localSongName;
+}
+
+function playLocalSong(){
+ stopYoutubeSong(true);
+ if(!localAudio.src){
+  document.getElementById("localSongStatus").textContent="Əvvəlcə telefondan mahnı seç!";
+  return;
+ }
+ localAudio.play().then(()=>{
+  document.getElementById("localSongStatus").textContent="Oxuyur: "+localSongName;
+ }).catch(()=>{
+  document.getElementById("localSongStatus").textContent="Oxudula bilmədi, yenidən Play bas.";
+ });
+}
+
+function stopLocalSong(){
+ localAudio.pause();
+ localAudio.currentTime=0;
+ if(localSongName){
+  document.getElementById("localSongStatus").textContent="Dayandırıldı: "+localSongName;
+ }
+}
+
+function extractYoutubeId(rawUrl){
+ const s=String(rawUrl||"").trim();
+ if(!s)return"";
+ const patterns=[
+  /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.+&v=)([a-zA-Z0-9_-]{11})/,
+  /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+  /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+  /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
+  /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+ ];
+ for(const rx of patterns){
+  const m=s.match(rx);
+  if(m && m[1])return m[1];
+ }
+ if(/^[a-zA-Z0-9_-]{11}$/.test(s))return s;
+ return"";
+}
+
+function playYoutubeSong(){
+ const raw=document.getElementById("inpYtUrl").value.trim();
+ state.ytUrl=raw;
+ try{localStorage.setItem("orxan_yt_song",raw)}catch(e){}
+ const vid=extractYoutubeId(raw);
+ if(!vid){
+  document.getElementById("ytSongStatus").textContent="Düzgün YouTube linki yapışdır!";
+  return;
+ }
+ stopLocalSong();
+ const wrap=document.getElementById("ytPlayerWrap");
+ const frame=document.getElementById("ytPlayerFrame");
+ wrap.style.display="block";
+ frame.src=`https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0`;
+ document.getElementById("ytSongStatus").textContent="YouTube oxuyur: "+vid;
+}
+
+function stopYoutubeSong(silent=false){
+ const wrap=document.getElementById("ytPlayerWrap");
+ const frame=document.getElementById("ytPlayerFrame");
+ if(frame)frame.src="";
+ if(wrap)wrap.style.display="none";
+ if(!silent){
+  document.getElementById("ytSongStatus").textContent="YouTube dayandırıldı.";
+ }
+}
 
 const MAX_ICE_PLAYERS=26;
 const snowFlakes=Array.from({length:52},(_,i)=>({x:(i*41)%400,y:(i*29)%480,r:1.1+(i%4)*.65,s:.42+(i%4)*.22,d:((i%5)-2)*.15}));
@@ -338,7 +456,7 @@ function paintShellBg(url){
  const shell=document.getElementById("app");
  if(!shell || !isGameActive)return;
  if(!url){shell.style.backgroundImage="";return;}
- shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,12,28,.35),rgba(5,9,20,.48)),url("${url.replaceAll('"','')}")`;
+ shell.style.backgroundImage=`linear-gradient(180deg,rgba(7,10,20,.45),rgba(5,7,14,.58)),url("${url.replaceAll('"','')}")`;
 }
 
 function applyBackgroundImage(preferredSrc=""){
@@ -484,17 +602,14 @@ function beep(freq=520,duration=.08){if(!state.sound)return;try{const c=new(wind
 function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
 function addLog(id,msg){const el=document.getElementById(id),t=new Date().toLocaleTimeString("az-AZ",{hour12:false});el.innerHTML=`<div>[${t}] ${escapeHtml(msg)}</div>`+el.innerHTML}
 function logConn(m){addLog("connLog",m)}
-function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchParams({room:state.room,title:state.title,user:state.username,rose:state.rules.rose,heart:state.rules.heart,donut:state.rules.donut});if(state.bgUrl && !state.bgUrl.startsWith("data:"))p.set("bg",state.bgUrl);return b+"?"+p}
-function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl()}
+function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchParams({room:state.room,title:state.title,user:state.username,rose:state.rules.rose,heart:state.rules.heart,donut:state.rules.donut});if(state.bgUrl && !state.bgUrl.startsWith("data:"))p.set("bg",state.bgUrl);if(state.ytUrl)p.set("yt",state.ytUrl);return b+"?"+p}
+function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl,inpYtUrl:state.ytUrl||""};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl()}
 
 function getArenaGeom(){
  const {w,h}=arenaView;
  const horizonY=h*.42,cx=w/2,cy=h*.66,rx=Math.max(82,w*.37),ry=Math.max(44,h*.19);
  const cabinX=w*.23,cabinY=horizonY+16;
- const parkAngle=.16;
- const parkX=cx+Math.cos(parkAngle)*(rx+18);
- const parkY=cy+Math.sin(parkAngle)*(ry+14);
- return {w,h,horizonY,cx,cy,rx,ry,cabinX,cabinY,parkAngle,parkX,parkY};
+ return {w,h,horizonY,cx,cy,rx,ry,cabinX,cabinY};
 }
 
 function ensureIcePlayer(rawUser,extraText="",forcedGender=null){
@@ -511,7 +626,7 @@ function ensureIcePlayer(rawUser,extraText="",forcedGender=null){
    x:cx+Math.cos(angle)*rx*rad,y:cy+Math.sin(angle)*ry*rad,
    vx:(Math.random()-.5)*1.05,vy:(Math.random()-.5)*.68,
    scale:.74,bubble:"",bubbleUntil:0,boostUntil:0,clapUntil:0,lanternUntil:0,
-   deerMission:null,walkToHouse:false,startX:0,startY:0,
+   walkToHouse:false,startX:0,startY:0,
    targetX:0,targetY:0,walkStartAt:0,walkDuration:1800,hiddenInHouse:false
   };
   gameData.icePlayers.push(p);
@@ -527,22 +642,6 @@ function setIceBubble(rawUser,text,boost=false,pts=0,forcedGender=null){
  if(clean){p.bubble=clean;p.bubbleUntil=Date.now()+4200}
  if(boost){p.scale=Math.min(1.02,p.scale+.05);p.boostUntil=Date.now()+2500;p.vx+=(Math.random()-.5)*2.2;p.vy+=(Math.random()-.5)*1.4}
  if(pts>0){gameData.iceTarget=Math.min(gameData.iceGoal,gameData.iceTarget+pts)}
-}
-
-function startDeerRideMission(p){
- const {cx,cy,rx,ry,parkAngle,parkX,parkY}=getArenaGeom();
- const now=Date.now();
- for(const other of gameData.icePlayers){
-  if(other!==p && other.deerMission)other.deerMission=null;
- }
- p.walkToHouse=false;p.hiddenInHouse=false;
- p.deerMission={
-  phase:"toDeer",startAt:now,walkToDur:1150,rideDur:5000,walkBackDur:1150,
-  fromX:p.x,fromY:p.y,parkAngle,parkX,parkY,
-  backX:cx+(Math.random()-.5)*rx*.7,backY:cy+(Math.random()-.5)*ry*.7
- };
- p.bubble="";p.bubbleUntil=0;
- p.scale=Math.min(1.02,p.scale+.05);
 }
 
 function throwClothesFromHouse(houseX,houseY,nowMs,batch=1){
@@ -569,12 +668,12 @@ function triggerHouseScene(rawUser,points=30){
   partner=ensureIcePlayer(p.gender==="female"?"saxta_baba_qonaq":"qar_qizi_qonaq","",p.gender==="female"?"male":"female");
  }
  const now=Date.now();
- p.deerMission=null;p.hiddenInHouse=false;p.walkToHouse=true;
+ p.hiddenInHouse=false;p.walkToHouse=true;
  p.startX=p.x;p.startY=p.y;p.targetX=cabinX-4;p.targetY=cabinY+2;
  p.walkStartAt=now;p.walkDuration=1750;
  p.bubble="";p.bubbleUntil=0;
 
- partner.deerMission=null;partner.hiddenInHouse=false;partner.walkToHouse=true;
+ partner.hiddenInHouse=false;partner.walkToHouse=true;
  partner.startX=partner.x;partner.startY=partner.y;partner.targetX=cabinX+8;partner.targetY=cabinY+3;
  partner.walkStartAt=now+250;partner.walkDuration=1750;
  partner.bubble="";partner.bubbleUntil=0;
@@ -599,7 +698,6 @@ function handleIceGift(rawUser,giftName,diamonds,repeatCount,totalPoints){
  const p=ensureIcePlayer(rawUser,giftName);
  const gLower=String(giftName||"").toLowerCase().trim();
  const coins=Math.max(Number(diamonds||0),Number(repeatCount||1)*((gLower.includes("rose")||gLower.includes("gül")||gLower.includes("qızıl"))?1:Number(diamonds||0)));
- const isHeartReaction=gLower.includes("ürək reaksiyası")||gLower.includes("ürek reaksiyası")||gLower.includes("heart reaction")||(gLower.includes("ürək")&&Number(diamonds)===1);
  const isRose=gLower.includes("rose")||gLower.includes("gül")||gLower.includes("qızıl")||gLower.includes("flower");
  const isSixCoins=coins===6||Number(diamonds)===6;
  const isThirtyCoins=coins>=30||Number(diamonds)>=30;
@@ -620,67 +718,8 @@ function handleIceGift(rawUser,giftName,diamonds,repeatCount,totalPoints){
   p.boostUntil=now+2500;
   return;
  }
- if(isHeartReaction){
-  startDeerRideMission(p);
-  return;
- }
- startDeerRideMission(p);
-}
-
-function drawDeerStandMarker(ctx,x,y){
- ctx.save();
- ctx.strokeStyle="rgba(253,224,71,.55)";
- ctx.setLineDash([4,3]);
- ctx.lineWidth=1.4;
- ctx.beginPath();
- ctx.ellipse(x,y+3,26,9,0,0,Math.PI*2);
- ctx.stroke();
- ctx.restore();
-}
-
-function drawCartRoseSign(ctx,x,y,scale){
- ctx.save();
- ctx.translate(x,y-36*scale);
- const bw=64,bh=30;
- ctx.fillStyle="rgba(9,13,26,.88)";
- ctx.strokeStyle="rgba(250,204,21,.75)";
- ctx.lineWidth=1.2;
- ctx.beginPath();
- ctx.roundRect(-bw/2,-bh/2,bw,bh,7);
- ctx.fill();
- ctx.stroke();
-
- ctx.font="bold 11px system-ui,sans-serif";
- ctx.textAlign="center";
- ctx.fillStyle="#fef08a";
- ctx.fillText("🌹 1x",0,-2);
-
- ctx.font="bold 9px system-ui,sans-serif";
- ctx.fillStyle="#fde68a";
- ctx.fillText("çır çırağ!",0,10);
- ctx.restore();
-}
-
-function drawDeerCart(ctx,x,y,scale,t,dir=1,moving=false){
- ctx.save();ctx.translate(x,y);ctx.scale(scale*dir,scale);
- const bob=moving?Math.sin(t*.012)*1.8:Math.sin(t*.003)*.5;
- ctx.save();ctx.translate(-15,bob);
- ctx.fillStyle="#78350f";ctx.beginPath();ctx.roundRect(-14,-13,25,11,3);ctx.fill();
- ctx.fillStyle="#facc15";ctx.fillRect(-8,-17,6,4);ctx.fillStyle="#38bdf8";ctx.fillRect(0,-16,6,4);
- ctx.strokeStyle="#e2e8f0";ctx.lineWidth=2.1;
- ctx.beginPath();ctx.arc(-6.5,-1,4.5,0,Math.PI*2);ctx.arc(6.5,-1,4.5,0,Math.PI*2);ctx.stroke();
- ctx.restore();
- ctx.strokeStyle="#fde68a";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-3,-8+bob);ctx.lineTo(13,-9+bob);ctx.stroke();
- ctx.save();ctx.translate(21,bob);
- ctx.fillStyle="#7c4a2d";ctx.beginPath();ctx.ellipse(0,-8,9.5,5.2,0,0,Math.PI*2);ctx.fill();
- const legSwing=moving?Math.sin(t*.016)*2.4:0;
- ctx.fillRect(-6+legSwing,-3,2.5,5);ctx.fillRect(4-legSwing,-3,2.5,5);
- ctx.fillRect(5,-17,4.2,9.5);ctx.beginPath();ctx.arc(10.5,-18,3.7,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#fef3c7";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(9.5,-21);ctx.lineTo(6.5,-27.5);ctx.moveTo(11.5,-21);ctx.lineTo(14.5,-27.5);ctx.stroke();
- ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(14,-18,1.5,0,Math.PI*2);ctx.fill();
- ctx.restore();
- ctx.restore();
- drawCartRoseSign(ctx,x,y+bob*scale,Math.max(.85,scale));
+ p.scale=Math.min(1.02,p.scale+.05);
+ p.boostUntil=now+2500;
 }
 
 function drawLitLantern(ctx,lx,ly,t){
@@ -826,18 +865,23 @@ function stepIceArena(now=performance.now()){
  const ctx=canvas.getContext("2d"),{w,h,dpr}=arenaView;
  ctx.setTransform(dpr,0,0,dpr,0,0);
 
- const {horizonY,cx,cy,rx,ry,cabinX,cabinY,parkAngle,parkX,parkY}=getArenaGeom();
+ const {horizonY,cx,cy,rx,ry,cabinX,cabinY}=getArenaGeom();
  const epoch=Date.now();
 
  ctx.clearRect(0,0,w,h);
 
- if(customBgImg && customBgImg.complete && customBgImg.naturalWidth>0){
-  const sky=ctx.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,"#07142b");sky.addColorStop(.52,"#102d54");sky.addColorStop(1,"#cbd5e1");
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ if(gameData.houseEvent){
+  if(!gameData.houseEvent.thrown1 && epoch>=gameData.houseEvent.throwAt1){
+   gameData.houseEvent.thrown1=true;throwClothesFromHouse(cabinX,cabinY,epoch,1);
+  }
+  if(!gameData.houseEvent.thrown2 && epoch>=gameData.houseEvent.throwAt2){
+   gameData.houseEvent.thrown2=true;throwClothesFromHouse(cabinX,cabinY,epoch,2);
+  }
+ }
 
+ if(customBgImg && customBgImg.complete && customBgImg.naturalWidth>0){
   ctx.save();
-  const scale=Math.min(w/customBgImg.width,h/customBgImg.height);
+  const scale=Math.max(w/customBgImg.width,h/customBgImg.height);
   const dw=customBgImg.width*scale,dh=customBgImg.height*scale;
   ctx.drawImage(customBgImg,(w-dw)/2,(h-dh)/2,dw,dh);
   ctx.restore();
@@ -856,35 +900,6 @@ function stepIceArena(now=performance.now()){
   ctx.fillStyle=ground;ctx.fillRect(0,horizonY,w,h-horizonY);
  }
 
- ctx.save();
- ctx.translate(cx,cy);
- ctx.scale(CAMERA_ZOOM,CAMERA_ZOOM);
- ctx.translate(-cx,-cy);
-
- if(gameData.houseEvent){
-  if(!gameData.houseEvent.thrown1 && epoch>=gameData.houseEvent.throwAt1){
-   gameData.houseEvent.thrown1=true;throwClothesFromHouse(cabinX,cabinY,epoch,1);
-  }
-  if(!gameData.houseEvent.thrown2 && epoch>=gameData.houseEvent.throwAt2){
-   gameData.houseEvent.thrown2=true;throwClothesFromHouse(cabinX,cabinY,epoch,2);
-  }
- }
-
- drawDeerStandMarker(ctx,parkX,parkY);
-
- let deerX=parkX,deerY=parkY,deerDir=-1,deerMoving=false;
- const activeRider=gameData.icePlayers.find(pl=>pl.deerMission && pl.deerMission.phase==="riding");
- if(activeRider){
-  const m=activeRider.deerMission;
-  const rideProg=Math.min(1,Math.max(0,(epoch-m.rideStartAt)/m.rideDur));
-  const curAngle=m.parkAngle+rideProg*Math.PI*2;
-  deerX=cx+Math.cos(curAngle)*(rx+18);
-  deerY=cy+Math.sin(curAngle)*(ry+14);
-  deerDir=-Math.sin(curAngle)>=0?1:-1;
-  deerMoving=true;
- }
- drawDeerCart(ctx,deerX,deerY,Math.max(.74,Math.min(.98,w/395)),now,deerDir,deerMoving);
-
  const baseScale=Math.max(.72,Math.min(1.02,w/390));
  const hostScale=baseScale*1.5;
  const renderList=[];
@@ -897,34 +912,8 @@ function stepIceArena(now=performance.now()){
 
  for(const p of gameData.icePlayers){
   if(p.hiddenInHouse)continue;
-  let ridingNow=false;
 
-  if(p.deerMission){
-   const m=p.deerMission;
-   if(m.phase==="toDeer"){
-    const prog=Math.min(1,Math.max(0,(epoch-m.startAt)/m.walkToDur));
-    const ease=prog*prog*(3-2*prog);
-    p.x=m.fromX+(parkX-10-m.fromX)*ease;
-    p.y=m.fromY+(parkY-2-m.fromY)*ease;
-    if(prog>=1){m.phase="riding";m.rideStartAt=epoch;}
-   }else if(m.phase==="riding"){
-    const rideProg=Math.min(1,Math.max(0,(epoch-m.rideStartAt)/m.rideDur));
-    const curAngle=m.parkAngle+rideProg*Math.PI*2;
-    const dx=cx+Math.cos(curAngle)*(rx+18);
-    const dy=cy+Math.sin(curAngle)*(ry+14);
-    const dDir=-Math.sin(curAngle)>=0?1:-1;
-    p.x=dx-dDir*11;p.y=dy-4;ridingNow=true;
-    if(rideProg>=1){
-     m.phase="fromDeer";m.backStartAt=epoch;p.x=parkX-10;p.y=parkY-2;
-    }
-   }else if(m.phase==="fromDeer"){
-    const prog=Math.min(1,Math.max(0,(epoch-m.backStartAt)/m.walkBackDur));
-    const ease=prog*prog*(3-2*prog);
-    p.x=(parkX-10)+(m.backX-(parkX-10))*ease;
-    p.y=(parkY-2)+(m.backY-(parkY-2))*ease;
-    if(prog>=1)p.deerMission=null;
-   }
-  }else if(p.walkToHouse){
+  if(p.walkToHouse){
    const prog=Math.min(1,Math.max(0,(epoch-p.walkStartAt)/p.walkDuration));
    const ease=prog*prog*(3-2*prog);
    p.x=p.startX+(p.targetX-p.startX)*ease;
@@ -943,7 +932,7 @@ function stepIceArena(now=performance.now()){
   renderList.push({
    kind:p.gender==="female"?"female":"male",
    x:p.x,y:p.y,
-   scale:baseScale*(ridingNow?p.scale*.92:p.scale),
+   scale:baseScale*p.scale,
    clapping:p.clapUntil>epoch,
    boost:p.boostUntil>epoch,
    dancing:false,
@@ -984,8 +973,6 @@ function stepIceArena(now=performance.now()){
   drawThrownCloth(ctx,cl);
  }
 
- ctx.restore();
-
  ctx.fillStyle="rgba(255,255,255,.82)";
  for(const f of snowFlakes){
   f.y+=f.s;f.x+=f.d+Math.sin(now*.001+f.r)*0.25;
@@ -1011,6 +998,8 @@ function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function saveSettingsAndLink(){
  state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;
  state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;
+ state.ytUrl=document.getElementById("inpYtUrl").value.trim();
+ try{localStorage.setItem("orxan_yt_song",state.ytUrl)}catch(e){}
  const bgVal=document.getElementById("inpBgUrl").value.trim()||"./fon.png";
  if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}
  applyBackgroundImage(bgVal);
