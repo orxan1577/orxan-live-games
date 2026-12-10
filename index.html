@@ -289,7 +289,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
    <div><label>Kalp Gücü (+Xal)</label><input id="inpHeart" type="number" min="1"></div>
    <div><label>Donut Gücü (+Xal)</label><input id="inpDonut" type="number" min="1"></div>
   </div>
-  <div><label>Oyun Arxa Fon Şəkli (URL / Fayl)</label><input id="inpBgUrl" type="text" placeholder="./file_00000000adc0824697f354.jpg"></div>
+  <div><label>Oyun Arxa Fon Şəkli (URL / Fayl)</label><input id="inpBgUrl" type="text" placeholder="./File_00000000adc0824697f35479ae0e1cd2.png"></div>
   <div><label>Və ya Cihazdan Şəkil Seç</label><input id="inpBgFile" type="file" accept="image/*" onchange="handleBgFileSelect(event)"></div>
   <button class="btn-red" onclick="clearBgImage()">🗑 Arxa Fon Şəklini Sil</button>
   <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button>
@@ -301,9 +301,8 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 <script>
 const WORKER_URL="https://summer-paper-124forxan-live-bridge.orxan1577.workers.dev";
 const BG_CANDIDATES=[
- "./file_00000000adc0824697f354.jpg",
- "./file_00000000adc0824697f354.png",
- "./file_00000000adc0824697f354.webp",
+ "./File_00000000adc0824697f35479ae0e1cd2.png",
+ "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/File_00000000adc0824697f35479ae0e1cd2.png",
  "./1796914519164.jpg",
  "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg"
 ];
