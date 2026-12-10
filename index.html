@@ -1,81 +1,165 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ORXAN LIVE GAMES — Canlı Yayın Oyun Platforması</title>
+<style>
+:root{--bg:#070912;--panel:#11162a;--panel2:#171e38;--border:rgba(255,255,255,.1);--text:#f3f6ff;--muted:#9aa6c7;--blue:#2f80ed;--red:#eb3b5a;--green:#20bf6b;--gold:#f7b731;--cyan:#2bcbba;--purple:#8854d0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app-shell{width:100%;max-width:440px;min-height:100vh;background:linear-gradient(180deg,#0b1021,#070912);display:flex;flex-direction:column;position:relative;border-inline:1px solid var(--border)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:rgba(14,20,38,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+.brand-box{min-width:0}.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+button{border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:700;font-size:11px;padding:7px 9px;cursor:pointer;background:var(--panel2);transition:transform .1s,opacity .15s}button:active{transform:scale(.96)}
+.btn-connect{display:inline-flex;align-items:center;gap:5px;background:rgba(47,128,237,.18);border-color:rgba(47,128,237,.45)}.btn-connect.live{background:rgba(32,191,107,.22);border-color:rgba(32,191,107,.65);color:#9ff5c6}.btn-connect.err{background:rgba(235,59,90,.2);border-color:rgba(235,59,90,.55);color:#ff9eb0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}.btn-connect.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}.btn-connect.err .dot{background:var(--red)}
+.game-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:rgba(10,14,28,.85);border-bottom:1px solid var(--border)}.tab-btn{padding:8px 6px;font-size:11px;text-align:center;background:var(--panel)}.tab-btn.active{background:linear-gradient(135deg,#2f80ed,#8854d0);border-color:transparent}
+.stage{padding:12px;display:flex;flex-direction:column;gap:10px}.arena-card,.studio-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.arena-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.team-pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill-1{background:rgba(47,128,237,.22);color:#8cc0ff;border:1px solid rgba(47,128,237,.45)}.pill-2{background:rgba(235,59,90,.22);color:#ff9cb0;border:1px solid rgba(235,59,90,.45)}
+.tug-track{position:relative;height:76px;border-radius:12px;background:linear-gradient(90deg,rgba(47,128,237,.18),rgba(255,255,255,.04) 50%,rgba(235,59,90,.18));border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}.center-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(247,183,49,.65);transform:translateX(-50%)}.rope-marker{position:relative;z-index:2;background:#1b2442;border:2px solid var(--gold);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;transition:transform .22s;box-shadow:0 4px 14px #0007}
+.meter-bar{margin-top:10px;height:10px;border-radius:999px;background:var(--red);overflow:hidden;border:1px solid var(--border)}.meter-fill-1{height:100%;width:50%;background:var(--blue);transition:width .22s}.score-row{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:700}
+.race-lane{margin-bottom:8px}.race-lane:last-child{margin-bottom:0}.race-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;color:var(--muted)}.race-track{height:24px;border-radius:8px;background:#0b1020;border:1px solid var(--border);position:relative;overflow:hidden}.race-car{position:absolute;left:0;top:50%;transform:translateY(-50%);height:18px;min-width:28px;padding:0 6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--blue));color:#06101c;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;transition:left .22s}
+.boss-hp-wrap{height:16px;border-radius:999px;background:#1d1429;border:1px solid rgba(235,59,90,.4);overflow:hidden;margin-bottom:10px}.boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#eb3b5a,#f7b731);transition:width .22s}.boss-stats{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px}
+.rules-banner{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.45}
+.studio-card{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.studio-title{font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}.btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}.btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}.btn-gold{background:rgba(247,183,49,.22);border-color:rgba(247,183,49,.5);color:#ffe28a}
+.log-box{background:#080c18;border:1px solid var(--border);border-radius:10px;padding:8px;max-height:120px;overflow-y:auto;font-size:11px;line-height:1.4;color:#c8d3f5}
+.modal-backdrop{position:fixed;inset:0;background:rgba(4,6,14,.82);display:none;justify-content:center;align-items:center;padding:14px;z-index:50}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:#10162b;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.modal-top{display:flex;justify-content:space-between;align-items:center}.modal-title{font-size:14px;font-weight:800}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}input,select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}.link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}.live-mode .hide-on-live{display:none!important}
+</style>
+</head>
+<body>
+<div id="app" class="app-shell">
+<header class="topbar">
+ <div class="brand-box"><div id="uiTitle" class="brand-title">ORXAN LIVE GAMES</div><div id="uiSub" class="brand-sub">Otaq: ORXAN01 • Mavi vs Qırmızı</div></div>
+ <div class="top-actions">
+  <button id="btnOpenConnect" class="btn-connect" onclick="openModal('connectModal')"><span class="dot"></span><span id="connLabel">Qoşul</span></button>
+  <button class="hide-on-live" onclick="openModal('settingsModal')">⚙ Ayar</button>
+  <button id="btnSound" class="hide-on-live" onclick="toggleSound()">🔊</button>
+  <button id="btnLiveMode" onclick="toggleLiveMode()">📺 Yayın</button>
+ </div>
+</header>
+<nav class="game-tabs hide-on-live">
+ <button id="tab-tug" class="tab-btn active" onclick="switchGame('tug')">🪢 Halat Savaşı</button>
+ <button id="tab-race" class="tab-btn" onclick="switchGame('race')">🏎 Avto Yarış</button>
+ <button id="tab-boss" class="tab-btn" onclick="switchGame('boss')">🐉 Boss Döyüşü</button>
+</nav>
+<main class="stage">
+<section id="game-tug" class="arena-card">
+ <div class="arena-header"><span id="tugTeam1Name" class="team-pill pill-1">MAVİ (M)</span><span id="tugEffectBadge" style="font-size:11px;font-weight:800;color:var(--gold)"></span><span id="tugTeam2Name" class="team-pill pill-2">QIRMIZI (K)</span></div>
+ <div class="tug-track"><div class="center-line"></div><div id="ropeMarker" class="rope-marker">⚖ 0</div></div>
+ <div class="meter-bar"><div id="tugBar1" class="meter-fill-1"></div></div>
+ <div class="score-row"><span id="tugScore1" style="color:#8cc0ff">0</span><span id="tugLeader" style="color:var(--muted)">Bərabər</span><span id="tugScore2" style="color:#ff9cb0">0</span></div>
+</section>
+<section id="game-race" class="arena-card" style="display:none"><div class="arena-header"><span style="font-size:12px;font-weight:800">🏁 Avto Yarış (Komandalar: 1, 2, 3, 4)</span><button class="hide-on-live" onclick="resetRace()">Sıfırla</button></div><div id="raceLanes"></div></section>
+<section id="game-boss" class="arena-card" style="display:none"><div class="arena-header"><span style="font-size:12px;font-weight:800">🐉 Qaranlıq Boss</span><span id="bossStatusText" style="font-size:11px;font-weight:800;color:var(--gold)">Aktiv</span></div><div class="boss-hp-wrap"><div id="bossHpFill" class="boss-hp-fill"></div></div><div class="boss-stats"><span id="bossHpLabel">HP: 1000 / 1000</span><span id="bossDmgLabel">Zərbə: 0</span></div><div class="score-row"><span id="bossTeam1Dmg" style="color:#8cc0ff">Mavi: 0</span><span id="bossTeam2Dmg" style="color:#ff9cb0">Qırmızı: 0</span></div></section>
+<div id="rulesBanner" class="rules-banner"></div>
+<section class="studio-card hide-on-live">
+ <div class="studio-title"><span>🎮 Canlı İdarə və Test Studiyası</span><button onclick="resetCurrentGame()">Oyunu Sıfırla</button></div>
+ <div class="grid-2"><button class="btn-blue" onclick="applyCommand('M',state.rules.rose)">+ Gül (M)</button><button class="btn-red" onclick="applyCommand('K',state.rules.rose)">+ Gül (K)</button><button class="btn-blue" onclick="applyCommand('M',state.rules.heart)">+ Kalp (M)</button><button class="btn-red" onclick="applyCommand('K',state.rules.heart)">+ Kalp (K)</button><button class="btn-blue" onclick="applyCommand('M',state.rules.donut)">+ Donut (M)</button><button class="btn-red" onclick="applyCommand('K',state.rules.donut)">+ Donut (K)</button></div>
+ <div class="grid-3"><button class="btn-gold" onclick="triggerTurbo('M')">⚡ TURBO M</button><button class="btn-gold" onclick="triggerTurbo('K')">⚡ TURBO K</button><button class="btn-green" id="btnAutoSim" onclick="toggleAutoSim()">▶ Avto Test</button></div>
+ <div class="grid-3"><button onclick="applyCommand('1',state.rules.rose)">🏎 Maşın 1</button><button onclick="applyCommand('2',state.rules.rose)">🏎 Maşın 2</button><button onclick="applyCommand('3',state.rules.rose)">🏎 Maşın 3</button></div>
+ <div class="grid-2"><button onclick="applyCommand('4',state.rules.rose)">🏎 Maşın 4</button><button onclick="freezeTeam('K')">❄ Rəqibi Dondur</button></div>
+ <div class="log-box" id="eventLog">Sistem hazırdır. Bağlantını yoxlaya və ya test düymələri ilə oyunu idarə edə bilərsən.</div>
+</section>
+</main></div>
 
-const ALLOWED_ORIGIN = "https://orxan1577.github.io";
+<div id="connectModal" class="modal-backdrop" onclick="backdropClose(event,'connectModal')"><div class="modal-card">
+ <div class="modal-top"><div class="modal-title">📡 TikTok Live Bağlantı Mərkəzi</div><button onclick="closeModal('connectModal')">✕</button></div>
+ <div><label>TikTok İstifadəçi Adı (@username)</label><input id="inpUsername" type="text" placeholder="@o_r_x_a_n49"></div>
+ <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><input id="chkAutoRetry" type="checkbox" checked style="width:auto"><label for="chkAutoRetry" style="margin:0;color:var(--text)">Xəta olduqda 5 saniyədən bir avtomatik yenidən yoxla</label></div>
+ <div class="grid-2"><button class="btn-green" onclick="connectSocket()">▶ Qoşul</button><button class="btn-red" onclick="disconnectSocket()">■ Bağlantını Dayandır</button></div>
+ <div class="rules-banner">Bağlantı Cloudflare Worker vasitəsilə təhlükəsiz JWT token alaraq TikTools WebSocket-ə qoşulur. API açarı bu səhifədə saxlanmır.</div>
+ <div><label>Son Siqnallar / Jurnal</label><div id="connLog" class="log-box">Hələ bağlantı cəhdi edilməyib.</div></div>
+</div></div>
 
-export default {
-  async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
+<div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')"><div class="modal-card">
+ <div class="modal-top"><div class="modal-title">⚙ Kanal, Qayda və Paylaşım Linki</div><button onclick="closeModal('settingsModal')">✕</button></div>
+ <div><label>Yayın / Kanal Başlığı</label><input id="inpTitle"></div>
+ <div class="grid-2"><div><label>Otaq Kodu</label><input id="inpRoom"></div><div><label>Başlanğıc Oyun</label><select id="inpGame"><option value="tug">Halat Savaşı</option><option value="race">Avto Yarış</option><option value="boss">Boss Döyüşü</option></select></div></div>
+ <div class="grid-2"><div><label>Komanda 1 Adı (M)</label><input id="inpTeam1"></div><div><label>Komanda 2 Adı (K)</label><input id="inpTeam2"></div></div>
+ <div class="grid-3"><div><label>Gül Gücü</label><input id="inpRose" type="number" min="1"></div><div><label>Kalp Gücü</label><input id="inpHeart" type="number" min="1"></div><div><label>Donut Gücü</label><input id="inpDonut" type="number" min="1"></div></div>
+ <div class="grid-2"><div><label>TURBO Həddi</label><input id="inpTurbo" type="number" min="10"></div><div><label>Dondur Həddi</label><input id="inpFreeze" type="number" min="10"></div></div>
+ <button class="btn-green" onclick="saveSettingsAndLink()">💾 Yadda Saxla və Link Yarat</button><div><label>Paylaşılan Link</label><div id="shareLinkBox" class="link-preview"></div></div><button class="btn-blue" onclick="copyShareLink()">📋 Linki Kopyala</button>
+</div></div>
 
-    const headers = {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Content-Type": "application/json"
-    };
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers });
-    }
-
-    if (origin !== ALLOWED_ORIGIN) {
-      return new Response(
-        JSON.stringify({ error: "Origin icazəli deyil" }),
-        { status: 403, headers }
-      );
-    }
-
-    if (request.method !== "POST") {
-      return new Response(
-        JSON.stringify({ error: "POST tələb olunur" }),
-        { status: 405, headers }
-      );
-    }
-
-    if (!env.TIKTOOLS_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: "API açarı Worker-də təyin edilməyib" }),
-        { status: 500, headers }
-      );
-    }
-
-    try {
-      const body = await request.json();
-      const username = String(body.username || "")
-        .replace(/^@/, "")
-        .trim();
-
-      if (!/^[a-zA-Z0-9._]{2,50}$/.test(username)) {
-        return new Response(
-          JSON.stringify({ error: "TikTok istifadəçi adı yanlışdır" }),
-          { status: 400, headers }
-        );
-      }
-
-      const response = await fetch(
-        "https://api.tik.tools/authentication/jwt?apiKey=" +
-          encodeURIComponent(env.TIKTOOLS_API_KEY),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            expire_after: 3600,
-            allowed_creators: [username],
-            max_websockets: 1
-          })
-        }
-      );
-
-      const result = await response.text();
-
-      return new Response(result, {
-        status: response.status,
-        headers
-      });
-
-    } catch (error) {
-      return new Response(
-        JSON.stringify({ error: "Token yaradılmadı", detail: error.message }),
-        { status: 500, headers }
-      );
-    }
-  }
-};
+<script>
+const WORKER_URL="https://summer-paper-124forxan-live-bridge.orxan1577.workers.dev";
+const DEFAULT_STATE={title:"ORXAN LIVE GAMES",room:"ORXAN01",team1:"MAVİ",team2:"QIRMIZI",username:"@o_r_x_a_n49",game:"tug",sound:true,autoRetry:true,rules:{rose:15,heart:50,donut:180,turbo:100,freeze:500}};
+function readUrlParams(){const p=new URLSearchParams(location.search),num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};return{...DEFAULT_STATE,title:p.get("title")||DEFAULT_STATE.title,room:p.get("room")||DEFAULT_STATE.room,team1:p.get("c1")||DEFAULT_STATE.team1,team2:p.get("c2")||DEFAULT_STATE.team2,username:p.get("user")||DEFAULT_STATE.username,game:["tug","race","boss"].includes(p.get("game"))?p.get("game"):DEFAULT_STATE.game,rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180),turbo:num("turbo",100),freeze:num("freeze",500)}}}
+let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,autoSimTimer=null,bridgePin="",connectionGeneration=0;
+const userCommands=new Map();
+let gameData={tugDiff:0,score1:0,score2:0,turboMult1:1,turboMult2:1,frozenTeam:null,racePos:[0,0,0,0],bossHp:1000,bossMaxHp:1000,bossDmg1:0,bossDmg2:0};
+function beep(freq=520,duration=.08){if(!state.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=freq;g.gain.value=.06;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration)}catch(e){}}
+function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
+function addLog(id,msg){const el=document.getElementById(id),t=new Date().toLocaleTimeString("az-AZ",{hour12:false});el.innerHTML=`<div>[${t}] ${escapeHtml(msg)}</div>`+el.innerHTML}
+function logEvent(m){addLog("eventLog",m)}function logConn(m){addLog("connLog",m)}
+function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchParams({room:state.room,title:state.title,c1:state.team1,c2:state.team2,user:state.username,game:state.game,rose:state.rules.rose,heart:state.rules.heart,donut:state.rules.donut,turbo:state.rules.turbo,freeze:state.rules.freeze});return b+"?"+p}
+function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpGame:state.game,inpTeam1:state.team1,inpTeam2:state.team2,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpTurbo:state.rules.turbo,inpFreeze:state.rules.freeze};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl()}
+function renderTug(){const d=Math.max(-100,Math.min(100,gameData.tugDiff)),p=50+d/2;document.getElementById("tugBar1").style.width=p+"%";document.getElementById("ropeMarker").style.transform=`translateX(${d*1.15}px)`;document.getElementById("ropeMarker").textContent=`⚖ ${d>0?"+"+Math.round(d):Math.round(d)}`;document.getElementById("tugScore1").textContent=`${state.team1}: ${gameData.score1}`;document.getElementById("tugScore2").textContent=`${state.team2}: ${gameData.score2}`;document.getElementById("tugLeader").textContent=d>5?state.team1+" öndədir":d< -5?state.team2+" öndədir":"Bərabər";let e="";if(gameData.turboMult1>1)e+=`⚡${state.team1} x2 `;if(gameData.turboMult2>1)e+=`⚡${state.team2} x2 `;if(gameData.frozenTeam)e+=`❄ ${gameData.frozenTeam} donub`;document.getElementById("tugEffectBadge").textContent=e.trim()}
+function renderRace(){const c=document.getElementById("raceLanes");c.innerHTML="";for(let i=0;i<4;i++){const p=Math.min(100,gameData.racePos[i]),lane=document.createElement("div");lane.className="race-lane";lane.innerHTML=`<div class="race-label"><span>Komanda ${i+1}</span><span>${Math.round(p)}%</span></div><div class="race-track"><div class="race-car" style="left:calc(${p}% - 26px)">🏎 ${i+1}</div></div>`;c.appendChild(lane)}}
+function renderBoss(){const p=Math.max(0,gameData.bossHp/gameData.bossMaxHp*100);document.getElementById("bossHpFill").style.width=p+"%";document.getElementById("bossHpLabel").textContent=`HP: ${Math.max(0,Math.round(gameData.bossHp))} / ${gameData.bossMaxHp}`;document.getElementById("bossDmgLabel").textContent=`Zərbə: ${gameData.bossDmg1+gameData.bossDmg2}`;document.getElementById("bossTeam1Dmg").textContent=`${state.team1}: ${gameData.bossDmg1}`;document.getElementById("bossTeam2Dmg").textContent=`${state.team2}: ${gameData.bossDmg2}`;document.getElementById("bossStatusText").textContent=gameData.bossHp<=0?"Məğlub edildi!":"Aktiv"}
+function renderAll(){document.getElementById("uiTitle").textContent=state.title;document.getElementById("uiSub").textContent=`Otaq: ${state.room} • ${state.team1} vs ${state.team2}`;document.getElementById("tugTeam1Name").textContent=state.team1+" (M)";document.getElementById("tugTeam2Name").textContent=state.team2+" (K)";document.getElementById("btnSound").textContent=state.sound?"🔊":"🔇";document.getElementById("rulesBanner").innerHTML=`<strong>Qaydalar:</strong> Gül = +${state.rules.rose} • Kalp = +${state.rules.heart} • Donut = +${state.rules.donut} • TURBO = ${state.rules.turbo} • Dondur = ${state.rules.freeze}`;["tug","race","boss"].forEach(g=>{document.getElementById("tab-"+g).classList.toggle("active",state.game===g);document.getElementById("game-"+g).style.display=state.game===g?"block":"none"});renderTug();renderRace();renderBoss();fillFormInputs()}
+function applyCommand(cmd,points){const c=String(cmd||"").trim().toUpperCase(),v=Number(points)||state.rules.rose;if(c==="M"){if(gameData.frozenTeam==="M"){logEvent(state.team1+" dondurulub.");return}const n=v*gameData.turboMult1;gameData.score1+=n;gameData.tugDiff=Math.min(100,gameData.tugDiff+n*.35);gameData.bossDmg1+=n;gameData.bossHp=Math.max(0,gameData.bossHp-n);beep(580);logEvent(`${state.team1} (+${n}) gücləndi.`)}else if(c==="K"){if(gameData.frozenTeam==="K"){logEvent(state.team2+" dondurulub.");return}const n=v*gameData.turboMult2;gameData.score2+=n;gameData.tugDiff=Math.max(-100,gameData.tugDiff-n*.35);gameData.bossDmg2+=n;gameData.bossHp=Math.max(0,gameData.bossHp-n);beep(460);logEvent(`${state.team2} (+${n}) gücləndi.`)}else if(["1","2","3","4"].includes(c)){const i=Number(c)-1;gameData.racePos[i]=Math.min(100,gameData.racePos[i]+Math.max(4,v*.45));beep(650,.06);logEvent(`Maşın ${c} irəlilədi (${Math.round(gameData.racePos[i])}%).`)}renderTug();renderRace();renderBoss()}
+function triggerTurbo(s){if(s==="M")gameData.turboMult1=2;else gameData.turboMult2=2;logEvent((s==="M"?state.team1:state.team2)+" üçün TURBO x2 aktivdir (8 san).");beep(820,.12);renderTug();setTimeout(()=>{if(s==="M")gameData.turboMult1=1;else gameData.turboMult2=1;renderTug()},8000)}
+function freezeTeam(s){gameData.frozenTeam=s;logEvent((s==="K"?state.team2:state.team1)+" 6 saniyə donduruldu.");renderTug();setTimeout(()=>{if(gameData.frozenTeam===s){gameData.frozenTeam=null;renderTug()}},6000)}
+function resetRace(){gameData.racePos=[0,0,0,0];renderRace();logEvent("Avto Yarış sıfırlandı.")}
+function resetCurrentGame(){gameData={tugDiff:0,score1:0,score2:0,turboMult1:1,turboMult2:1,frozenTeam:null,racePos:[0,0,0,0],bossHp:1000,bossMaxHp:1000,bossDmg1:0,bossDmg2:0};renderAll();logEvent("Oyun sıfırlandı.")}
+function toggleAutoSim(){const b=document.getElementById("btnAutoSim");if(autoSimTimer){clearInterval(autoSimTimer);autoSimTimer=null;b.textContent="▶ Avto Test";logEvent("Avto Test dayandırıldı.");return}b.textContent="⏸ Dayandır";logEvent("Avto Test başladı.");autoSimTimer=setInterval(()=>state.game==="race"?applyCommand(String(1+Math.floor(Math.random()*4)),state.rules.rose):applyCommand(Math.random()>.5?"M":"K",state.rules.rose),1100)}
+function switchGame(g){state.game=g;renderAll()}function toggleSound(){state.sound=!state.sound;renderAll()}function toggleLiveMode(){document.getElementById("app").classList.toggle("live-mode")}
+function openModal(id){fillFormInputs();document.getElementById(id).classList.add("open")}function closeModal(id){document.getElementById(id).classList.remove("open")}function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+function saveSettingsAndLink(){state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;state.game=document.getElementById("inpGame").value;state.team1=document.getElementById("inpTeam1").value.trim()||DEFAULT_STATE.team1;state.team2=document.getElementById("inpTeam2").value.trim()||DEFAULT_STATE.team2;const n=(id,d)=>{const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>0?Math.round(v):d};for(const k of ["rose","heart","donut","turbo","freeze"])state.rules[k]=n("inp"+k[0].toUpperCase()+k.slice(1),DEFAULT_STATE.rules[k]);history.replaceState({},"",buildShareUrl());renderAll();logEvent("Ayarlar yadda saxlandı və paylaşım linki yeniləndi.")}
+async function copyShareLink(){const link=buildShareUrl();document.getElementById("shareLinkBox").textContent=link;try{await navigator.clipboard.writeText(link);alert("Link kopyalandı!")}catch(e){prompt("Linki kopyala:",link)}}
+function setConnBadge(mode,label){const b=document.getElementById("btnOpenConnect");b.classList.remove("live","err");if(mode)b.classList.add(mode);document.getElementById("connLabel").textContent=label}
+function clearRetryTimer(){if(retryTimer){clearTimeout(retryTimer);retryTimer=null}}
+function scheduleRetry(){clearRetryTimer();if(!document.getElementById("chkAutoRetry").checked||manualDisconnect)return;retryTimer=setTimeout(()=>{if(!manualDisconnect){logConn("5 saniyə sonra yenidən qoşulma cəhdi...");connectSocket(true)}},5000)}
+function getUser(data){return data?.user?.uniqueId||data?.user?.username||data?.uniqueId||data?.username||"unknown"}
+async function connectSocket(isRetry=false){
+ manualDisconnect=false;clearRetryTimer();const gen=++connectionGeneration;if(socket){try{socket.close()}catch(e){}socket=null}
+ const raw=document.getElementById("inpUsername").value.trim()||state.username;const username=raw.replace(/^@/,"");state.username="@"+username;state.autoRetry=document.getElementById("chkAutoRetry").checked;
+ if(!/^[a-zA-Z0-9._]{2,24}$/.test(username)){setConnBadge("err","Ad xətası");logConn("TikTok istifadəçi adı düzgün deyil.");return}
+ if(!bridgePin){bridgePin=prompt("Cloudflare Worker PIN kodunu daxil et:")||""}
+ if(!bridgePin){setConnBadge("err","PIN lazımdır");logConn("PIN daxil edilmədi.");return}
+ setConnBadge("","Token alınır...");logConn("Worker vasitəsilə təhlükəsiz token alınır...");
+ try{
+  const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,pin:bridgePin})});
+  let result={};try{result=await r.json()}catch(e){}
+  if(!r.ok||!result.token){if(r.status===401||r.status===403)bridgePin="";throw new Error(result.error||result.message||("Worker xətası: HTTP "+r.status))}
+  if(gen!==connectionGeneration||manualDisconnect)return;
+  const endpoint="wss://api.tik.tools/?uniqueId="+encodeURIComponent(result.uniqueId||username)+"&jwtKey="+encodeURIComponent(result.token);
+  logConn("Token alındı. TikTools WebSocket açılır...");setConnBadge("","Qoşulur...");
+  const ws=new WebSocket(endpoint);socket=ws;
+  ws.onopen=()=>{if(gen!==connectionGeneration){ws.close();return}clearRetryTimer();setConnBadge("live","CANLI");logConn("TikTools bağlantısı quruldu: @"+username);logEvent("TikTok Live aktivdir: @"+username)};
+  ws.onmessage=(ev)=>{
+   if(gen!==connectionGeneration)return;let packet;try{packet=JSON.parse(ev.data)}catch(e){logConn("JSON olmayan mesaj alındı.");return}
+   const event=String(packet.event||packet.type||"").toLowerCase();const d=packet.data||packet;
+   if(event==="chat"||event==="comment"){
+    const comment=String(d.comment||d.text||d.message||"").trim().toUpperCase();const user=getUser(d);
+    if(["M","K","1","2","3","4"].includes(comment)){userCommands.set(user,comment);logEvent("@"+user+" seçim etdi: "+comment)}
+    return
+   }
+   if(event==="gift"){
+    const user=getUser(d),selected=userCommands.get(user);if(!selected){logEvent("@"+user+" hədiyyə göndərdi, əvvəl M/K/1-4 seçməlidir.");return}
+    if(d.repeatEnd===false)return;
+    const gift=String(d.giftName||d.gift?.name||"Hədiyyə").toLowerCase();const diamonds=Number(d.diamondCount||d.gift?.diamondCount||0);let points=state.rules.rose;
+    if(gift.includes("heart")||gift.includes("finger")||gift.includes("kalp"))points=state.rules.heart;
+    else if(gift.includes("donut")||gift.includes("doughnut"))points=state.rules.donut;
+    else if(diamonds>0)points=diamonds;
+    const repeat=Math.max(1,Number(d.repeatCount||1));points*=repeat;applyCommand(selected,points);logEvent("@"+user+" • "+gift+" • "+selected+" • +"+points);return
+   }
+   if(event==="like"){logEvent("❤️ Like: @"+getUser(d));return}
+   if(event==="follow"||event==="member"){logEvent("➕ Yeni izləyici: @"+getUser(d));return}
+   if(event==="share"){logEvent("📤 Paylaşım: @"+getUser(d));return}
+   if(d.command)applyCommand(d.command,d.points||state.rules.rose);
+  };
+  ws.onerror=()=>{if(gen!==connectionGeneration)return;setConnBadge("err","Xəta");logConn("WebSocket bağlantı xətası.")};
+  ws.onclose=()=>{if(gen!==connectionGeneration)return;socket=null;setConnBadge("","Bağlandı");logConn("WebSocket bağlantısı bağlandı.");if(!manualDisconnect)scheduleRetry()};
+ }catch(err){if(gen!==connectionGeneration)return;setConnBadge("err","Xəta");logConn("XƏTA: "+err.message);if(!manualDisconnect)scheduleRetry()}
+}
+function disconnectSocket(){manualDisconnect=true;connectionGeneration++;clearRetryTimer();if(socket){try{socket.close()}catch(e){}socket=null}bridgePin="";userCommands.clear();setConnBadge("","Qoşul");logConn("Bağlantı dayandırıldı.")}
+renderAll();
+</script>
+</body>
+</html>
