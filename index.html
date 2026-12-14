@@ -186,10 +186,24 @@ button:active{transform:scale(.96)}
 }
 .music-label{font-size:11px;font-weight:800;color:#bae6fd}
 .music-status{font-size:10px;color:var(--muted);word-break:break-word}
+.queue-list{
+ background:#080c18;
+ border:1px solid rgba(255,255,255,.1);
+ border-radius:9px;
+ padding:7px 8px;
+ max-height:92px;
+ overflow-y:auto;
+ font-size:10.5px;
+ color:#cbd5e1;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+}
 label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}
 .link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
 .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .btn-blue{background:rgba(47,128,237,.24);border-color:rgba(47,128,237,.5)}
 .btn-red{background:rgba(235,59,90,.24);border-color:rgba(235,59,90,.5)}
 .btn-green{background:rgba(32,191,107,.24);border-color:rgba(32,191,107,.5)}
@@ -283,15 +297,20 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   </div>
 
   <div class="music-box">
-   <div class="music-label">2. YouTube Linki Yapışdır və Oxut</div>
+   <div class="music-label">2. YouTube Linki, Rəy Sifarişi və Avto-Keçid</div>
    <input id="inpYtUrl" type="text" placeholder="https://youtu.be/... və ya youtube.com/watch?v=...">
+   <input id="inpYtApiKey" type="password" placeholder="YouTube Data API v3 Key (istəyə bağlı)">
+   <input id="inpSongPrefix" type="text" placeholder="Rəy əmri prefiksi (məs: !mahni)">
    <div id="ytSongStatus" class="music-status">YouTube linki daxil edilməyib</div>
-   <div class="grid-2">
-    <button class="btn-green" onclick="playYoutubeSong()">▶ Play (YouTube)</button>
+   <div class="grid-3">
+    <button class="btn-green" onclick="playYoutubeSong()">▶ Oxut</button>
+    <button class="btn-blue" onclick="playNextYoutubeTrack()">⏭ Növbəti</button>
     <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
    </div>
+   <div id="ytQueueList" class="queue-list">Növbə boşdur. Canlıda rəy yazılan mahnılar bura düşəcək.</div>
+   <button onclick="clearYoutubeQueue()">🗑 Növbəni Təmizlə</button>
    <div id="ytPlayerWrap" style="display:none;border-radius:10px;overflow:hidden;border:1px solid var(--border)">
-    <iframe id="ytPlayerFrame" width="100%" height="140" style="border:0;display:block" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    <div id="ytApiHost"></div>
    </div>
   </div>
 
@@ -331,6 +350,8 @@ const DEFAULT_STATE={
  autoRetry:true,
  bgUrl:"./fon.png",
  ytUrl:"",
+ ytApiKey:"",
+ songPrefix:"!mahni",
  rules:{rose:15,heart:50,donut:180}
 };
 
@@ -339,6 +360,8 @@ function readUrlParams(){
  const num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};
  const savedBg=localStorage.getItem("orxan_ice_bg")||"";
  const savedYt=localStorage.getItem("orxan_yt_song")||"";
+ const savedKey=localStorage.getItem("orxan_yt_api_key")||"";
+ const savedPrefix=localStorage.getItem("orxan_yt_prefix")||DEFAULT_STATE.songPrefix;
  return{
   ...DEFAULT_STATE,
   title:p.get("title")||DEFAULT_STATE.title,
@@ -346,6 +369,8 @@ function readUrlParams(){
   username:p.get("user")||DEFAULT_STATE.username,
   bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,
   ytUrl:p.get("yt")||savedYt||DEFAULT_STATE.ytUrl,
+  ytApiKey:savedKey,
+  songPrefix:savedPrefix,
   rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}
  };
 }
@@ -364,6 +389,131 @@ const localAudio=new Audio();
 localAudio.loop=true;
 let localSongName="";
 let localSongObjectUrl="";
+
+let ytPlayer=null;
+let ytApiReady=false;
+let pendingYtTrack=null;
+let ytQueue=[];
+let currentYtTrack=null;
+let ytStoppedByUser=false;
+
+(function loadYoutubeIframeApi(){
+ if(window.YT && window.YT.Player){
+  ytApiReady=true;
+  return;
+ }
+ const tag=document.createElement("script");
+ tag.src="https://www.youtube.com/iframe_api";
+ document.head.appendChild(tag);
+})();
+
+window.onYouTubeIframeAPIReady=function(){
+ ytApiReady=true;
+ if(pendingYtTrack){
+  const t=pendingYtTrack;
+  pendingYtTrack=null;
+  loadTrackIntoYtPlayer(t);
+ }
+};
+
+function renderYtQueue(){
+ const el=document.getElementById("ytQueueList");
+ if(!el)return;
+ if(!ytQueue.length){
+  el.textContent=currentYtTrack
+   ? `Hazırda oxuyur: ${currentYtTrack.title} (Növbə boşdur)`
+   : "Növbə boşdur. Canlıda rəy yazılan mahnılar bura düşəcək.";
+  return;
+ }
+ el.innerHTML=ytQueue.map((item,idx)=>
+  `<div>${idx+1}. <b>${escapeHtml(item.title)}</b> <span style="color:#94a3b8">(${escapeHtml(item.requestedBy||"link")})</span></div>`
+ ).join("");
+}
+
+function clearYoutubeQueue(){
+ ytQueue=[];
+ renderYtQueue();
+}
+
+function loadTrackIntoYtPlayer(track){
+ if(!track || !track.videoId)return;
+ stopLocalSong();
+ ytStoppedByUser=false;
+ currentYtTrack=track;
+ const wrap=document.getElementById("ytPlayerWrap");
+ if(wrap)wrap.style.display="block";
+
+ if(!ytApiReady || !window.YT || !window.YT.Player){
+  pendingYtTrack=track;
+  const frame=document.getElementById("ytPlayerFrame");
+  if(frame){
+   frame.src=`https://www.youtube.com/embed/${encodeURIComponent(track.videoId)}?autoplay=1&rel=0&enablejsapi=1`;
+  }
+  document.getElementById("ytSongStatus").textContent=`Oxuyur: ${track.title}`;
+  renderYtQueue();
+  return;
+ }
+
+ if(!ytPlayer){
+  ytPlayer=new window.YT.Player("ytApiHost",{
+   width:"100%",
+   height:"140",
+   videoId:track.videoId,
+   playerVars:{autoplay:1,rel:0,playsinline:1},
+   events:{
+    onReady:(ev)=>{
+     try{ev.target.playVideo()}catch(e){}
+    },
+    onStateChange:(ev)=>{
+     if(ev.data===window.YT.PlayerState.ENDED && !ytStoppedByUser){
+      playNextYoutubeTrack(true);
+     }
+    },
+    onError:()=>{
+     if(!ytStoppedByUser){
+      setTimeout(()=>playNextYoutubeTrack(true),600);
+     }
+    }
+   }
+  });
+ }else{
+  try{
+   ytPlayer.loadVideoById(track.videoId);
+  }catch(e){}
+ }
+ document.getElementById("ytSongStatus").textContent=`Oxuyur: ${track.title}`;
+ renderYtQueue();
+}
+
+function playNextYoutubeTrack(fromAutoEnd=false){
+ if(ytQueue.length>0){
+  const nextTrack=ytQueue.shift();
+  loadTrackIntoYtPlayer(nextTrack);
+  return;
+ }
+ const baseVid=extractYoutubeId(state.ytUrl);
+ if(baseVid && fromAutoEnd){
+  loadTrackIntoYtPlayer({videoId:baseVid,title:"Əsas YouTube Siyahısı / Link",requestedBy:"Avto"});
+  return;
+ }
+ if(!fromAutoEnd){
+  document.getElementById("ytSongStatus").textContent="Növbədə başqa mahnı yoxdur.";
+ }
+ renderYtQueue();
+}
+
+function enqueueYoutubeTrack(videoId,title="YouTube Mahnısı",requestedBy="Canlı",playImmediatelyIfIdle=true){
+ if(!videoId)return;
+ const track={videoId,title:title||videoId,requestedBy};
+ if(!currentYtTrack || ytStoppedByUser){
+  if(playImmediatelyIfIdle){
+   loadTrackIntoYtPlayer(track);
+   return;
+  }
+ }
+ ytQueue.push(track);
+ renderYtQueue();
+}
 
 function handleLocalSongSelect(ev){
  const file=ev.target.files&&ev.target.files[0];
@@ -423,22 +573,97 @@ function playYoutubeSong(){
   document.getElementById("ytSongStatus").textContent="Düzgün YouTube linki yapışdır!";
   return;
  }
- stopLocalSong();
- const wrap=document.getElementById("ytPlayerWrap");
- const frame=document.getElementById("ytPlayerFrame");
- wrap.style.display="block";
- frame.src=`https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0`;
- document.getElementById("ytSongStatus").textContent="YouTube oxuyur: "+vid;
+ loadTrackIntoYtPlayer({videoId:vid,title:"YouTube Linki",requestedBy:"Orxan"});
 }
 
 function stopYoutubeSong(silent=false){
- const wrap=document.getElementById("ytPlayerWrap");
+ ytStoppedByUser=true;
+ if(ytPlayer && typeof ytPlayer.stopVideo==="function"){
+  try{ytPlayer.stopVideo()}catch(e){}
+ }
  const frame=document.getElementById("ytPlayerFrame");
  if(frame)frame.src="";
+ const wrap=document.getElementById("ytPlayerWrap");
  if(wrap)wrap.style.display="none";
  if(!silent){
   document.getElementById("ytSongStatus").textContent="YouTube dayandırıldı.";
  }
+}
+
+function extractSongQueryFromComment(rawText){
+ const txt=String(rawText||"").trim();
+ if(!txt)return"";
+ const prefRaw=(document.getElementById("inpSongPrefix")?.value||state.songPrefix||"!mahni").trim();
+ const prefEsc=prefRaw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const customRx=new RegExp(`^${prefEsc}\\s+(.+)$`,"i");
+ const mCustom=txt.match(customRx);
+ if(mCustom && mCustom[1])return mCustom[1].trim();
+
+ const mAuto=txt.match(/^(?:!mahni|\/mahni|!mahnı|\/mahnı|!song|\/song|mahnı\s*:|mahni\s*:|oxu\s*:)\s*(.+)$/i);
+ if(mAuto && mAuto[1])return mAuto[1].trim();
+ return"";
+}
+
+async function searchYoutubeByQuery(query){
+ const q=String(query||"").trim();
+ if(!q)return null;
+ const apiKey=(document.getElementById("inpYtApiKey")?.value||state.ytApiKey||"").trim();
+
+ if(apiKey){
+  try{
+   const apiUrl=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=1&q=${encodeURIComponent(q)}&key=${encodeURIComponent(apiKey)}`;
+   const res=await fetch(apiUrl);
+   if(res.ok){
+    const data=await res.json();
+    const first=data?.items?.[0];
+    const vid=first?.id?.videoId;
+    if(vid){
+     return{videoId:vid,title:first?.snippet?.title||q};
+    }
+   }
+  }catch(e){}
+ }
+
+ const fallbackEndpoints=[
+  `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=videos`,
+  `https://vid.puffyan.us/api/v1/search?q=${encodeURIComponent(q)}&type=video`
+ ];
+ for(const ep of fallbackEndpoints){
+  try{
+   const res=await fetch(ep);
+   if(!res.ok)continue;
+   const data=await res.json();
+   if(Array.isArray(data) && data.length){
+    const vid=data[0].videoId;
+    if(vid)return{videoId:vid,title:data[0].title||q};
+   }
+   if(Array.isArray(data?.items) && data.items.length){
+    const rawUrl=data.items[0].url||"";
+    const m=rawUrl.match(/[?&]v=([a-zA-Z0-9_-]{11})/)||rawUrl.match(/\/([a-zA-Z0-9_-]{11})$/);
+    if(m && m[1])return{videoId:m[1],title:data.items[0].title||q};
+   }
+  }catch(e){}
+ }
+ return null;
+}
+
+async function handleSongRequestFromChat(user,rawText){
+ const query=extractSongQueryFromComment(rawText);
+ if(!query)return;
+ setIceBubble(user,`🔍 ${query}`,false,0);
+ const found=await searchYoutubeByQuery(query);
+ if(!found || !found.videoId){
+  setIceBubble(user,"❌ Tapılmadı",false,0);
+  logConn(`Mahnı tapılmadı (${user}): ${query}`);
+  return;
+ }
+ const wasIdle=!currentYtTrack || ytStoppedByUser;
+ enqueueYoutubeTrack(found.videoId,found.title,user,true);
+ setIceBubble(user,`🎵 ${found.title}`,true,0);
+ logConn(wasIdle
+  ? `Oxuyur (${user}): ${found.title}`
+  : `Növbəyə əlavə edildi (${user}): ${found.title}`
+ );
 }
 
 const MAX_ICE_PLAYERS=26;
@@ -606,7 +831,7 @@ function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","
 function addLog(id,msg){const el=document.getElementById(id),t=new Date().toLocaleTimeString("az-AZ",{hour12:false});el.innerHTML=`<div>[${t}] ${escapeHtml(msg)}</div>`+el.innerHTML}
 function logConn(m){addLog("connLog",m)}
 function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchParams({room:state.room,title:state.title,user:state.username,rose:state.rules.rose,heart:state.rules.heart,donut:state.rules.donut});if(state.bgUrl && !state.bgUrl.startsWith("data:"))p.set("bg",state.bgUrl);if(state.ytUrl)p.set("yt",state.ytUrl);return b+"?"+p}
-function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl,inpYtUrl:state.ytUrl||""};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl()}
+function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl,inpYtUrl:state.ytUrl||"",inpYtApiKey:state.ytApiKey||"",inpSongPrefix:state.songPrefix||"!mahni"};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl();renderYtQueue()}
 
 function getArenaGeom(){
  const {w,h}=arenaView;
@@ -933,7 +1158,6 @@ function drawFingerHeartShape(ctx,cx,cy,s){
 }
 
 function drawRightSideGiftsOverlay(ctx,w,h){
- // Sağ tərəfdə, qıraqda, ekranın tam ortasında və aralı yerləşdirilir
  const rightX=Math.max(40,w-34);
  const midY=h*.50;
  const heartY=midY-46;
@@ -945,7 +1169,6 @@ function drawRightSideGiftsOverlay(ctx,w,h){
  ctx.strokeStyle="rgba(7,12,24,.94)";
  ctx.lineWidth=3.2;
 
- // Yuxarı blok: 5x + barmaq ürək + fişən at
  ctx.font="900 10.5px system-ui,sans-serif";
  ctx.strokeText("5x",rightX,heartY-16);
  ctx.fillStyle="#fda4af";
@@ -958,7 +1181,6 @@ function drawRightSideGiftsOverlay(ctx,w,h){
  ctx.fillStyle="#bae6fd";
  ctx.fillText("fişən at",rightX,heartY+17);
 
- // Aşağı blok: 1x + 🌹 gül + çır çırağ
  ctx.font="900 10.5px system-ui,sans-serif";
  ctx.strokeText("1x",rightX,roseY-16);
  ctx.fillStyle="#fde047";
@@ -1255,7 +1477,13 @@ function saveSettingsAndLink(){
  state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;
  state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;
  state.ytUrl=document.getElementById("inpYtUrl").value.trim();
- try{localStorage.setItem("orxan_yt_song",state.ytUrl)}catch(e){}
+ state.ytApiKey=document.getElementById("inpYtApiKey").value.trim();
+ state.songPrefix=(document.getElementById("inpSongPrefix").value.trim()||DEFAULT_STATE.songPrefix);
+ try{
+  localStorage.setItem("orxan_yt_song",state.ytUrl);
+  localStorage.setItem("orxan_yt_api_key",state.ytApiKey);
+  localStorage.setItem("orxan_yt_prefix",state.songPrefix);
+ }catch(e){}
  const bgVal=document.getElementById("inpBgUrl").value.trim()||"./fon.png";
  if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}
  applyBackgroundImage(bgVal);
@@ -1314,6 +1542,7 @@ async function connectSocket(isRetry=false){
     const user=getUser(d);
     ensureIcePlayer(user,`${profileHint} ${rawText}`);
     setIceBubble(user,rawText,false,0);
+    handleSongRequestFromChat(user,rawText);
     return;
    }
    if(event==="gift"){
