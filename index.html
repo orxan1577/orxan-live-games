@@ -522,12 +522,12 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 
   <div class="music-box">
    <div class="music-label">Mahnı Adı Yaz və Dərhal Oxut</div>
-   <input id="inpQuickSongSearch" type="text" placeholder="Məsələn: Üzeyir Mehdizadə Böyüdük" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAndPlaySongNow()}">
+   <input id="inpQuickSongSearch" type="text" placeholder="İstədiyin mahnının adını yaz..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchAndPlaySongNow()}">
    <div class="grid-2">
     <button class="btn-green" onclick="searchAndPlaySongNow()">🔍 Tap və Oxut</button>
     <button class="btn-red" onclick="stopAllMusic()">⏹ Stop (Dayandır)</button>
    </div>
-   <div id="djSearchStatus" class="music-status">Yalnız YouTube-dan birbaşa axtarır</div>
+   <div id="djSearchStatus" class="music-status">Yalnız yazdığın mahnıları YouTube-dan tapır</div>
   </div>
 
   <div>
@@ -603,13 +603,6 @@ const AUTO_BG_SOURCES=[
  "./1796914519164.jpg",
  "https://raw.githubusercontent.com/orxan1577/orxan-live-games/main/1796914519164.jpg"
 ];
-const AUTO_YOUTUBE_QUERIES=[
- "uzeyir mehdizade boyuduk",
- "azerbaycan mahnilari dj",
- "meyxana ritmik",
- "lezginka musikisi",
- "davut guloglu mahnilari"
-];
 const DEFAULT_STATE={
  title:"ORXAN LIVE GAMES",
  room:"ORXAN01",
@@ -664,14 +657,26 @@ let ytApiReady=false;
 let pendingYtTrack=null;
 let ytQueue=[];
 let ytHistory=[];
+let songSearchHistory=[];
+let historyCursor=-1;
 let currentYtTrack=null;
 let ytStoppedByUser=false;
-let autoQueryIndex=0;
 let isAutoPlayingNow=false;
 
 function setSearchStatus(msg){
  const el=document.getElementById("djSearchStatus");
  if(el)el.textContent=msg;
+}
+
+function recordPlayedSong(track){
+ if(!track || !track.videoId)return;
+ const existingIdx=songSearchHistory.findIndex(item=>item.videoId===track.videoId);
+ if(existingIdx!==-1){
+  songSearchHistory.splice(existingIdx,1);
+ }
+ songSearchHistory.push({...track});
+ if(songSearchHistory.length>30)songSearchHistory.shift();
+ historyCursor=songSearchHistory.length-1;
 }
 
 function renderDirectFallbackIframe(videoId){
@@ -860,7 +865,7 @@ function saveDjSettings(){
  closeModal("djSettingsModal");
 }
 
-function loadTrackIntoYtPlayer(track){
+function loadTrackIntoYtPlayer(track,recordInHistory=true){
  if(!track || !track.videoId)return;
  localAudio.pause();
  localAudio.currentTime=0;
@@ -870,6 +875,9 @@ function loadTrackIntoYtPlayer(track){
  }
  ytStoppedByUser=false;
  currentYtTrack=track;
+ if(recordInHistory){
+  recordPlayedSong(track);
+ }
  updateNextSongTopLeft();
  setSearchStatus("Oxuyur: "+(track.title||track.queryText||track.videoId));
 
@@ -898,10 +906,7 @@ function loadTrackIntoYtPlayer(track){
       }
      },
      onError:()=>{
-      setSearchStatus("Video oxudula bilmədi, növbəti axtarılır...");
-      if(!ytStoppedByUser){
-       setTimeout(()=>playNextYoutubeTrack(true),700);
-      }
+      setSearchStatus("Video oxudula bilmədi.");
      }
     }
    });
@@ -942,12 +947,15 @@ function stopAllMusic(){
 }
 
 function stepSongBackward(){
+ if(songSearchHistory.length>1){
+  historyCursor=(historyCursor-1+songSearchHistory.length)%songSearchHistory.length;
+  const prevItem=songSearchHistory[historyCursor];
+  loadTrackIntoYtPlayer(prevItem,false);
+  return;
+ }
  if(ytHistory.length>0){
   const prevTrack=ytHistory.pop();
-  if(currentYtTrack){
-   ytQueue.unshift(currentYtTrack);
-  }
-  loadTrackIntoYtPlayer(prevTrack);
+  loadTrackIntoYtPlayer(prevTrack,false);
   return;
  }
  if(ytPlayer && typeof ytPlayer.seekTo==="function"){
@@ -962,7 +970,6 @@ async function autoPlayFromYoutube(){
   const rawUrl=(document.getElementById("inpYtUrl")?.value||state.ytUrl||"").trim();
   const manualVid=extractYoutubeId(rawUrl);
   if(manualVid){
-   pushRisingSongRequest("Orxan","YouTube Linki");
    loadTrackIntoYtPlayer({videoId:manualVid,title:"YouTube Linki",queryText:"YouTube Linki",requestedBy:"Orxan"});
    return;
   }
@@ -970,16 +977,17 @@ async function autoPlayFromYoutube(){
    playNextYoutubeTrack(false);
    return;
   }
-  const query=AUTO_YOUTUBE_QUERIES[autoQueryIndex % AUTO_YOUTUBE_QUERIES.length];
-  autoQueryIndex++;
-  setSearchStatus(`YouTube-da axtarılır: "${query}"...`);
-  pushRisingSongRequest("DJ",query);
-  const found=await searchYoutubeByQuery(query);
-  if(found && found.videoId){
-   loadTrackIntoYtPlayer({videoId:found.videoId,title:found.title,queryText:query,requestedBy:"DJ"});
-  }else{
-   setSearchStatus(`Tapılmadı: "${query}". API Key və ya başqa mahnı adı yoxla.`);
+  if(currentYtTrack && ytStoppedByUser){
+   loadTrackIntoYtPlayer(currentYtTrack,false);
+   return;
   }
+  if(songSearchHistory.length>0){
+   const item=songSearchHistory[historyCursor>=0?historyCursor:songSearchHistory.length-1];
+   loadTrackIntoYtPlayer(item,false);
+   return;
+  }
+  setSearchStatus("Mahnı adı yaz və ya DJ Ayar-dan mahnı axtar.");
+  openModal("djSettingsModal");
  }finally{
   isAutoPlayingNow=false;
  }
@@ -991,15 +999,14 @@ async function playNextYoutubeTrack(fromAutoEnd=false){
   loadTrackIntoYtPlayer(nextTrack);
   return;
  }
- const query=AUTO_YOUTUBE_QUERIES[autoQueryIndex % AUTO_YOUTUBE_QUERIES.length];
- autoQueryIndex++;
- setSearchStatus(`Növbəti mahnı axtarılır: "${query}"...`);
- pushRisingSongRequest("DJ",query);
- const found=await searchYoutubeByQuery(query);
- if(found && found.videoId){
-  loadTrackIntoYtPlayer({videoId:found.videoId,title:found.title,queryText:query,requestedBy:"DJ"});
- }else{
-  setSearchStatus(`Növbəti mahnı tapılmadı: "${query}"`);
+ if(songSearchHistory.length>1){
+  historyCursor=(historyCursor+1)%songSearchHistory.length;
+  const nextItem=songSearchHistory[historyCursor];
+  loadTrackIntoYtPlayer(nextItem,false);
+  return;
+ }
+ if(currentYtTrack && ytPlayer && typeof ytPlayer.seekTo==="function"){
+  try{ytStoppedByUser=false;ytPlayer.seekTo(0,true);ytPlayer.playVideo()}catch(e){}
  }
 }
 
@@ -1025,15 +1032,16 @@ async function searchAndPlaySongNow(){
   loadTrackIntoYtPlayer({videoId:found.videoId,title:found.title,queryText:query,requestedBy:"Orxan"});
   closeModal("djSettingsModal");
  }else{
-  setSearchStatus(`"${query}" YouTube-da tapılmadı. API Key əlavə etsən daha dəqiq tapar.`);
+  setSearchStatus(`"${query}" YouTube-da tapılmadı. API Key yoxla və ya başqa ad yaz.`);
  }
 }
 
 function enqueueYoutubeTrack(videoId,title="YouTube Mahnısı",requestedBy="Canlı",playImmediatelyIfIdle=true,queryText=""){
  if(!videoId)return;
  const track={videoId,title:title||videoId,queryText:queryText||title||videoId,requestedBy};
+ recordPlayedSong(track);
  if((!currentYtTrack || ytStoppedByUser) && playImmediatelyIfIdle){
-  loadTrackIntoYtPlayer(track);
+  loadTrackIntoYtPlayer(track,false);
   return;
  }
  ytQueue.push(track);
@@ -1336,9 +1344,6 @@ function openDjMusicScreen(){
    loading.classList.remove("active");
    djStage.classList.add("active");
    syncFeedPositionBelowBanner();
-   if(!currentYtTrack && ytQueue.length===0 && !ytStoppedByUser){
-    autoPlayFromYoutube();
-   }
   },100);
  },300);
 }
