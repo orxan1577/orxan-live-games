@@ -204,7 +204,7 @@ button:active{transform:scale(.96)}
  padding:58px 12px 24px;
  flex-direction:column;
  justify-content:flex-start;
- gap:12px;
+ gap:10px;
  background-color:#070b18;
  background-size:100% 100%;
  background-position:center;
@@ -215,7 +215,7 @@ button:active{transform:scale(.96)}
 .dj-stage.active{display:flex}
 
 .dj-prompt-banner{
- background:linear-gradient(90deg,rgba(147,51,234,.92),rgba(236,72,153,.92));
+ background:linear-gradient(90deg,rgba(147,51,234,.94),rgba(236,72,153,.94));
  border:1px solid rgba(255,255,255,.32);
  border-radius:14px;
  padding:10px 12px;
@@ -225,7 +225,8 @@ button:active{transform:scale(.96)}
  color:#ffffff;
  box-shadow:0 8px 22px rgba(0,0,0,.45);
  word-break:break-word;
- z-index:5;
+ position:relative;
+ z-index:30;
 }
 
 /* Yuxarı solda növbəti mahnı, sifarişçi və azalan vaxt */
@@ -233,11 +234,11 @@ button:active{transform:scale(.96)}
  display:none;
  flex-direction:column;
  align-self:flex-start;
- max-width:min(250px, 68vw);
+ max-width:min(230px, 60vw);
  background:rgba(9,13,26,.84);
  border:1px solid rgba(255,255,255,.22);
  border-radius:12px;
- padding:8px 11px;
+ padding:7px 10px;
  gap:2px;
  box-shadow:0 8px 20px rgba(0,0,0,.45);
  z-index:20;
@@ -246,13 +247,13 @@ button:active{transform:scale(.96)}
  display:flex;
 }
 .dj-next-tag{
- font-size:9.5px;
+ font-size:9px;
  font-weight:800;
  color:#facc15;
  letter-spacing:.3px;
 }
 .dj-next-user{
- font-size:11px;
+ font-size:10.5px;
  font-weight:800;
  color:#38bdf8;
  white-space:nowrap;
@@ -260,7 +261,7 @@ button:active{transform:scale(.96)}
  text-overflow:ellipsis;
 }
 .dj-next-song{
- font-size:12px;
+ font-size:11.5px;
  font-weight:900;
  color:#ffffff;
  white-space:nowrap;
@@ -268,43 +269,45 @@ button:active{transform:scale(.96)}
  text-overflow:ellipsis;
 }
 .dj-next-timer{
- font-size:10.5px;
+ font-size:10px;
  font-weight:800;
  color:#86efac;
  margin-top:1px;
 }
 
-/* Yuxarı sağ tərəfdə altdan yuxarı qalxan sifariş siyahısı */
+/* "isdədihin mahnını yaz oxsun" yazısının düz altında başlayan, 50% kiçik qızılı sifariş axını */
 .dj-top-right-feed{
  position:fixed;
- top:58px;
+ top:104px;
  right:12px;
- width:min(220px, 56vw);
- max-height:42vh;
+ width:min(118px, 34vw);
+ height:150px;
  display:none;
  flex-direction:column-reverse;
  justify-content:flex-start;
- gap:6px;
+ gap:4px;
  overflow:hidden;
  pointer-events:none;
- z-index:25;
+ z-index:18;
+ -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+ mask-image:linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
 }
 .app-shell.in-dj .dj-top-right-feed{
  display:flex;
 }
 
 .dj-request-item{
- background:rgba(9,13,26,.82);
- border:1px solid rgba(255,255,255,.22);
- border-radius:11px;
- padding:6px 9px;
- box-shadow:0 6px 18px rgba(0,0,0,.42);
+ background:linear-gradient(135deg,rgba(250,204,21,.95),rgba(217,119,6,.95));
+ border:1px solid rgba(254,249,195,.85);
+ border-radius:7px;
+ padding:3px 6px;
+ box-shadow:0 3px 10px rgba(217,119,6,.42);
  display:flex;
  flex-direction:column;
- gap:2px;
- transition:transform .55s cubic-bezier(.22,1,.36,1), opacity .55s ease, max-height .55s ease, margin .55s ease, padding .55s ease;
- max-height:66px;
- opacity:1;
+ gap:1px;
+ transition:transform .6s cubic-bezier(.22,1,.36,1), opacity .6s ease, max-height .6s ease, margin .6s ease, padding .6s ease;
+ max-height:34px;
+ opacity:0;
  transform:translateY(14px);
 }
 .dj-request-item.show{
@@ -312,26 +315,28 @@ button:active{transform:scale(.96)}
  opacity:1;
 }
 .dj-request-item.rise-out{
- transform:translateY(-28px);
+ transform:translateY(-22px);
  opacity:0;
  max-height:0;
  padding-top:0;
  padding-bottom:0;
- margin-top:-6px;
+ margin-top:-4px;
  border-width:0;
 }
 .dj-req-user{
- font-size:10px;
- font-weight:800;
- color:#38bdf8;
+ font-size:7.5px;
+ font-weight:900;
+ color:#291502;
+ line-height:1.15;
  white-space:nowrap;
  overflow:hidden;
  text-overflow:ellipsis;
 }
 .dj-req-song{
- font-size:11.5px;
+ font-size:8px;
  font-weight:800;
- color:#ffffff;
+ color:#111827;
+ line-height:1.15;
  white-space:nowrap;
  overflow:hidden;
  text-overflow:ellipsis;
@@ -464,7 +469,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
  </main>
 
  <section id="djStage" class="dj-stage">
-  <div class="dj-prompt-banner">/isdədihin mahnını yaz oxsun</div>
+  <div id="djPromptBanner" class="dj-prompt-banner">/isdədihin mahnını yaz oxsun</div>
 
   <div id="djNextTopLeft" class="dj-next-top-left">
    <div class="dj-next-tag">NÖVBƏTİ MAHNı</div>
@@ -668,6 +673,17 @@ window.onYouTubeIframeAPIReady=function(){
  }
 };
 
+function syncFeedPositionBelowBanner(){
+ const banner=document.getElementById("djPromptBanner");
+ const feed=document.getElementById("djTopRightFeed");
+ if(!banner || !feed)return;
+ const rect=banner.getBoundingClientRect();
+ if(rect.bottom>0){
+  feed.style.top=Math.round(rect.bottom+6)+"px";
+ }
+}
+window.addEventListener("resize",syncFeedPositionBelowBanner);
+
 function formatTiktokHandle(rawUser){
  const clean=String(rawUser||"izleyici").replace(/^@/,"").trim()||"izleyici";
  return "@"+clean;
@@ -720,12 +736,16 @@ function updateNextSongTopLeft(){
 }
 
 setInterval(()=>{
- if(isDjActive)updateNextSongTopLeft();
+ if(isDjActive){
+  updateNextSongTopLeft();
+  syncFeedPositionBelowBanner();
+ }
 },1000);
 
 function pushRisingSongRequest(rawUser,songQueryText){
  const feed=document.getElementById("djTopRightFeed");
  if(!feed)return;
+ syncFeedPositionBelowBanner();
 
  const handle=formatTiktokHandle(rawUser);
  const cleanSong=String(songQueryText||"").trim();
@@ -741,7 +761,7 @@ function pushRisingSongRequest(rawUser,songQueryText){
   requestAnimationFrame(()=>card.classList.add("show"));
  });
 
- const maxVisible=5;
+ const maxVisible=4;
  const activeCards=Array.from(feed.querySelectorAll(".dj-request-item:not(.rise-out)"));
  if(activeCards.length>maxVisible){
   const overflow=activeCards.slice(0,activeCards.length-maxVisible);
@@ -750,7 +770,7 @@ function pushRisingSongRequest(rawUser,songQueryText){
   }
  }
 
- setTimeout(()=>dismissRisingCard(card),9000);
+ setTimeout(()=>dismissRisingCard(card),8500);
 }
 
 function dismissRisingCard(card){
@@ -760,7 +780,7 @@ function dismissRisingCard(card){
  card.classList.add("rise-out");
  setTimeout(()=>{
   if(card.isConnected)card.remove();
- },600);
+ },650);
 }
 
 function applyDjBackground(url){
@@ -1182,6 +1202,7 @@ function openDjMusicScreen(){
   setTimeout(()=>{
    loading.classList.remove("active");
    djStage.classList.add("active");
+   syncFeedPositionBelowBanner();
    if(!currentYtTrack && ytQueue.length===0){
     autoPlayFromYoutube();
    }
