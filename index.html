@@ -199,14 +199,14 @@ button:active{transform:scale(.96)}
 .dj-stage{
  display:none;
  flex:1;
- width:100%;
+ width:100vw;
  min-height:100vh;
  padding:64px 14px 20px;
  flex-direction:column;
  justify-content:space-between;
  gap:14px;
  background-color:#070b18;
- background-size:cover;
+ background-size:100% 100%;
  background-position:center;
  background-repeat:no-repeat;
  position:relative;
@@ -214,8 +214,8 @@ button:active{transform:scale(.96)}
 .dj-stage.active{display:flex}
 
 .dj-prompt-banner{
- background:linear-gradient(90deg,rgba(147,51,234,.85),rgba(236,72,153,.85));
- border:1px solid rgba(255,255,255,.28);
+ background:linear-gradient(90deg,rgba(147,51,234,.92),rgba(236,72,153,.92));
+ border:1px solid rgba(255,255,255,.32);
  border-radius:14px;
  padding:11px 14px;
  text-align:center;
@@ -224,40 +224,40 @@ button:active{transform:scale(.96)}
  color:#ffffff;
  box-shadow:0 8px 22px rgba(0,0,0,.45);
  word-break:break-word;
+ z-index:2;
+}
+
+.dj-hidden-player{
+ position:fixed;
+ width:220px;
+ height:125px;
+ left:-9999px;
+ top:-9999px;
+ opacity:0;
+ pointer-events:none;
 }
 
 .dj-glass{
- background:rgba(9,13,26,.76);
+ background:rgba(9,13,26,.78);
  backdrop-filter:blur(8px);
  border:1px solid rgba(255,255,255,.16);
  border-radius:16px;
- padding:14px;
+ padding:12px;
  display:flex;
  flex-direction:column;
- gap:10px;
-}
-.dj-now-title{
- font-size:16px;
- font-weight:900;
- color:#fff;
- word-break:break-word;
+ gap:8px;
+ z-index:2;
 }
 .dj-now-sub{
  font-size:12px;
  color:#bae6fd;
-}
-.dj-player-box{
- border-radius:12px;
- overflow:hidden;
- border:1px solid rgba(255,255,255,.16);
- background:#050811;
 }
 .dj-queue-box{
  background:rgba(5,8,17,.85);
  border:1px solid rgba(255,255,255,.12);
  border-radius:12px;
  padding:10px;
- max-height:190px;
+ max-height:170px;
  overflow-y:auto;
  font-size:12px;
  display:flex;
@@ -350,23 +350,18 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
  <section id="djStage" class="dj-stage">
   <div class="dj-prompt-banner">/isdədihin mahnını yaz oxsun</div>
 
-  <div class="dj-glass">
-   <div class="dj-now-sub">🎧 İNDİ OXUYUR</div>
-   <div id="djNowTitle" class="dj-now-title">Mahnı gözlənilir...</div>
-   <div id="djNowBy" class="dj-now-sub">/isdədihin mahnını yaz oxsun</div>
-   <div class="dj-player-box">
-    <div id="ytApiHost"></div>
-   </div>
-   <div class="grid-3">
-    <button class="btn-blue" onclick="playNextYoutubeTrack(false)">⏭ Növbəti</button>
-    <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
-    <button onclick="clearYoutubeQueue()">🗑 Siyahını Sil</button>
-   </div>
+  <div class="dj-hidden-player">
+   <div id="ytApiHost"></div>
   </div>
 
   <div class="dj-glass">
    <div class="dj-now-sub">📜 NÖVBƏ SİYAHISI</div>
    <div id="djQueueBox" class="dj-queue-box">Növbə boşdur.</div>
+   <div class="grid-3">
+    <button class="btn-blue" onclick="playNextYoutubeTrack(false)">⏭ Növbəti</button>
+    <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
+    <button onclick="clearYoutubeQueue()">🗑 Siyahını Sil</button>
+   </div>
   </div>
  </section>
 </div>
@@ -559,7 +554,7 @@ function applyDjBackground(url){
   djEl.style.backgroundImage="";
   return;
  }
- djEl.style.backgroundImage=`linear-gradient(180deg,rgba(5,8,17,.55),rgba(5,8,17,.75)),url("${clean.replaceAll('"','')}")`;
+ djEl.style.backgroundImage=`url("${clean.replaceAll('"','')}")`;
 }
 
 function handleDjBgFileSelect(ev){
@@ -600,21 +595,12 @@ function saveDjSettings(){
 }
 
 function renderDjQueueUI(){
- const nowTitle=document.getElementById("djNowTitle");
- const nowBy=document.getElementById("djNowBy");
  const qBox=document.getElementById("djQueueBox");
-
- if(currentYtTrack){
-  if(nowTitle)nowTitle.textContent=currentYtTrack.title;
-  if(nowBy)nowBy.textContent=`Sifarişçi: ${currentYtTrack.requestedBy||"Canlı"}`;
- }else{
-  if(nowTitle)nowTitle.textContent="Mahnı gözlənilir...";
-  if(nowBy)nowBy.textContent="/isdədihin mahnını yaz oxsun";
- }
-
  if(!qBox)return;
  if(!ytQueue.length){
-  qBox.textContent="Növbə boşdur.";
+  qBox.textContent=currentYtTrack
+   ? `Oxuyur: ${currentYtTrack.title} (Növbə boşdur)`
+   : "Növbə boşdur.";
   return;
  }
  qBox.innerHTML=ytQueue.map((item,idx)=>
@@ -641,8 +627,8 @@ function loadTrackIntoYtPlayer(track){
 
  if(!ytPlayer){
   ytPlayer=new window.YT.Player("ytApiHost",{
-   width:"100%",
-   height:"185",
+   width:"220",
+   height:"125",
    videoId:track.videoId,
    playerVars:{autoplay:1,rel:0,playsinline:1},
    events:{
@@ -673,10 +659,6 @@ function playNextYoutubeTrack(fromAutoEnd=false){
   const nextTrack=ytQueue.shift();
   loadTrackIntoYtPlayer(nextTrack);
   return;
- }
- if(!fromAutoEnd){
-  const nowBy=document.getElementById("djNowBy");
-  if(nowBy)nowBy.textContent="Növbədə başqa mahnı yoxdur.";
  }
  renderDjQueueUI();
 }
