@@ -612,7 +612,7 @@ const DEFAULT_STATE={
  bgUrl:"./fon.png",
  djBgUrl:"",
  ytUrl:"",
- ytApiKey:"",
+ ytApiKey:"AIzaSyDt487zZEm1Ivp5lXt7Bp25ZPZOguwvaZI",
  rules:{rose:15,heart:50,donut:180}
 };
 
@@ -631,7 +631,7 @@ function readUrlParams(){
   bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,
   djBgUrl:savedDjBg||"",
   ytUrl:p.get("yt")||savedYt||DEFAULT_STATE.ytUrl,
-  ytApiKey:savedKey,
+  ytApiKey:savedKey||DEFAULT_STATE.ytApiKey,
   rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}
  };
 }
