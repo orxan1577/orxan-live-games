@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ORXAN LIVE GAMES — Yeniil konserti</title>
+<title>ORXAN LIVE GAMES — Yeniil konserti & DJ MUSIC</title>
 <style>
 :root{
  --bg:#05060b;
@@ -39,27 +39,27 @@ html,body{
 }
 
 .topbar{
- display:flex;align-items:center;justify-content:space-between;gap:8px;
- padding:10px 12px;
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ padding:10px 10px;
  background:#090c14;
  border-bottom:1px solid var(--border);
  position:sticky;top:0;z-index:20;
 }
 .brand-box{min-width:0;flex:1}
-.brand-title{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-title{font-size:12px;font-weight:800;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
 
 button{
  border:1px solid var(--border);border-radius:10px;
  color:var(--text);font-weight:700;font-size:11px;
- padding:7px 10px;cursor:pointer;background:var(--panel2);
+ padding:7px 9px;cursor:pointer;background:var(--panel2);
  transition:transform .1s,opacity .15s;
 }
 button:active{transform:scale(.96)}
 
 .btn-tiktok{
- display:inline-flex;align-items:center;gap:6px;
+ display:inline-flex;align-items:center;gap:5px;
  background:rgba(37,244,238,.12);
  border-color:rgba(37,244,238,.45);
  color:#e6fffd;
@@ -85,6 +85,13 @@ button:active{transform:scale(.96)}
  font-weight:800;
 }
 
+.btn-dj-top{
+ background:linear-gradient(90deg,#9333ea,#ec4899);
+ border:none;
+ color:#fff;
+ font-weight:800;
+}
+
 .btn-back-top{
  position:fixed;
  top:12px;
@@ -103,6 +110,27 @@ button:active{transform:scale(.96)}
  box-shadow:0 6px 18px rgba(0,0,0,.45);
 }
 .app-shell.in-game .btn-back-top{
+ display:inline-flex;
+}
+
+.btn-dj-gear{
+ position:fixed;
+ top:12px;
+ right:12px;
+ z-index:40;
+ display:none;
+ align-items:center;
+ gap:5px;
+ background:rgba(9,13,26,.88);
+ border:1px solid rgba(255,255,255,.22);
+ color:#f8fafc;
+ font-size:12px;
+ font-weight:800;
+ padding:8px 12px;
+ border-radius:11px;
+ box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
+.app-shell.in-dj .btn-dj-gear{
  display:inline-flex;
 }
 
@@ -168,6 +196,83 @@ button:active{transform:scale(.96)}
  flex:1;
 }
 
+.dj-stage{
+ display:none;
+ flex:1;
+ width:100%;
+ min-height:100vh;
+ padding:64px 14px 20px;
+ flex-direction:column;
+ justify-content:space-between;
+ gap:14px;
+ background-color:#070b18;
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+ position:relative;
+}
+.dj-stage.active{display:flex}
+
+.dj-prompt-banner{
+ background:linear-gradient(90deg,rgba(147,51,234,.85),rgba(236,72,153,.85));
+ border:1px solid rgba(255,255,255,.28);
+ border-radius:14px;
+ padding:11px 14px;
+ text-align:center;
+ font-size:14px;
+ font-weight:900;
+ color:#ffffff;
+ box-shadow:0 8px 22px rgba(0,0,0,.45);
+ word-break:break-word;
+}
+
+.dj-glass{
+ background:rgba(9,13,26,.76);
+ backdrop-filter:blur(8px);
+ border:1px solid rgba(255,255,255,.16);
+ border-radius:16px;
+ padding:14px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.dj-now-title{
+ font-size:16px;
+ font-weight:900;
+ color:#fff;
+ word-break:break-word;
+}
+.dj-now-sub{
+ font-size:12px;
+ color:#bae6fd;
+}
+.dj-player-box{
+ border-radius:12px;
+ overflow:hidden;
+ border:1px solid rgba(255,255,255,.16);
+ background:#050811;
+}
+.dj-queue-box{
+ background:rgba(5,8,17,.85);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:12px;
+ padding:10px;
+ max-height:190px;
+ overflow-y:auto;
+ font-size:12px;
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+.dj-queue-item{
+ padding:6px 8px;
+ border-radius:8px;
+ background:rgba(255,255,255,.05);
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+}
+
 .log-box{background:rgba(8,12,24,.9);border:1px solid var(--border);border-radius:10px;padding:8px;max-height:110px;overflow-y:auto;font-size:11px;line-height:1.4;color:#c8d3f5}
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(3,5,11,.84);display:none;justify-content:center;align-items:center;padding:14px;z-index:50}
@@ -186,19 +291,6 @@ button:active{transform:scale(.96)}
 }
 .music-label{font-size:11px;font-weight:800;color:#bae6fd}
 .music-status{font-size:10px;color:var(--muted);word-break:break-word}
-.queue-list{
- background:#080c18;
- border:1px solid rgba(255,255,255,.1);
- border-radius:9px;
- padding:7px 8px;
- max-height:92px;
- overflow-y:auto;
- font-size:10.5px;
- color:#cbd5e1;
- display:flex;
- flex-direction:column;
- gap:4px;
-}
 label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#090d1a;color:var(--text);font-size:12px}
 .link-preview{font-size:10px;word-break:break-all;background:#080c18;border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px;color:#9be7ff}
@@ -217,7 +309,8 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 </head>
 <body>
 <div id="app" class="app-shell">
- <button id="btnBackTop" class="btn-back-top" onclick="exitGame()">↩ geri</button>
+ <button id="btnBackTop" class="btn-back-top" onclick="exitActiveScreen()">↩ geri</button>
+ <button id="btnDjGear" class="btn-dj-gear" onclick="openModal('djSettingsModal')">⚙ DJ Ayar</button>
 
  <header class="topbar">
   <div class="brand-box">
@@ -231,6 +324,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
     <span id="connLabel">Canlını Qoş</span>
    </button>
    <button onclick="openModal('settingsModal')">⚙ Ayar</button>
+   <button class="btn-dj-top" onclick="openDjMusicScreen()">DJ MUSIC</button>
    <button class="btn-concert-top" onclick="startNewConcert()">Yeniil konserti</button>
   </div>
  </header>
@@ -239,7 +333,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 
  <section id="loadingPanel" class="loading-panel">
   <div class="spinner"></div>
-  <div id="loadingText" style="font-size:14px;font-weight:800;color:#e0f2fe">Yeniil konserti yüklənir...</div>
+  <div id="loadingText" style="font-size:14px;font-weight:800;color:#e0f2fe">Yüklənir...</div>
   <div class="loading-bar-wrap">
    <div id="loadingBarFill" class="loading-bar-fill"></div>
   </div>
@@ -252,6 +346,29 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
 
   <div class="log-box" id="eventLog"></div>
  </main>
+
+ <section id="djStage" class="dj-stage">
+  <div class="dj-prompt-banner">/isdədihin mahnını yaz oxsun</div>
+
+  <div class="dj-glass">
+   <div class="dj-now-sub">🎧 İNDİ OXUYUR</div>
+   <div id="djNowTitle" class="dj-now-title">Mahnı gözlənilir...</div>
+   <div id="djNowBy" class="dj-now-sub">/isdədihin mahnını yaz oxsun</div>
+   <div class="dj-player-box">
+    <div id="ytApiHost"></div>
+   </div>
+   <div class="grid-3">
+    <button class="btn-blue" onclick="playNextYoutubeTrack(false)">⏭ Növbəti</button>
+    <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
+    <button onclick="clearYoutubeQueue()">🗑 Siyahını Sil</button>
+   </div>
+  </div>
+
+  <div class="dj-glass">
+   <div class="dj-now-sub">📜 NÖVBƏ SİYAHISI</div>
+   <div id="djQueueBox" class="dj-queue-box">Növbə boşdur.</div>
+  </div>
+ </section>
 </div>
 
 <div id="connectModal" class="modal-backdrop" onclick="backdropClose(event,'connectModal')">
@@ -279,6 +396,41 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
  </div>
 </div>
 
+<div id="djSettingsModal" class="modal-backdrop" onclick="backdropClose(event,'djSettingsModal')">
+ <div class="modal-card">
+  <div class="modal-top">
+   <div class="modal-title">⚙ DJ MUSIC Ayarları</div>
+   <button onclick="closeModal('djSettingsModal')">✕</button>
+  </div>
+
+  <div>
+   <label>DJ Arxa Plan Şəkli (URL)</label>
+   <input id="inpDjBgUrl" type="text" placeholder="https://... və ya ./dj-fon.jpg">
+  </div>
+  <div>
+   <label>Və ya Cihazdan Şəkil Seç</label>
+   <input id="inpDjBgFile" type="file" accept="image/*" onchange="handleDjBgFileSelect(event)">
+  </div>
+  <button class="btn-red" onclick="clearDjBgImage()">🗑 DJ Arxa Plan Şəklini Sil</button>
+
+  <div>
+   <label>Başlanğıc YouTube Linki (İstəyə bağlı)</label>
+   <input id="inpYtUrl" type="text" placeholder="https://youtu.be/...">
+  </div>
+  <div class="grid-2">
+   <button class="btn-green" onclick="playYoutubeSong()">▶ Linki İndi Oxut</button>
+   <button class="btn-blue" onclick="enqueueManualYoutubeLink()">➕ Linki Növbəyə At</button>
+  </div>
+
+  <div>
+   <label>YouTube Data API v3 Key (İstəyə bağlı)</label>
+   <input id="inpYtApiKey" type="password" placeholder="AIzaSy...">
+  </div>
+
+  <button class="btn-green" onclick="saveDjSettings()">💾 DJ Ayarlarını Yadda Saxla</button>
+ </div>
+</div>
+
 <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')">
  <div class="modal-card">
   <div class="modal-top">
@@ -293,24 +445,6 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
    <div class="grid-2">
     <button class="btn-green" onclick="playLocalSong()">▶ Play (Telefon Mahnısı)</button>
     <button class="btn-red" onclick="stopLocalSong()">■ Dayandır</button>
-   </div>
-  </div>
-
-  <div class="music-box">
-   <div class="music-label">2. YouTube Linki, Rəy Sifarişi və Avto-Keçid</div>
-   <input id="inpYtUrl" type="text" placeholder="https://youtu.be/... və ya youtube.com/watch?v=...">
-   <input id="inpYtApiKey" type="password" placeholder="YouTube Data API v3 Key (istəyə bağlı)">
-   <input id="inpSongPrefix" type="text" placeholder="Rəy əmri prefiksi (məs: !mahni)">
-   <div id="ytSongStatus" class="music-status">YouTube linki daxil edilməyib</div>
-   <div class="grid-3">
-    <button class="btn-green" onclick="playYoutubeSong()">▶ Oxut</button>
-    <button class="btn-blue" onclick="playNextYoutubeTrack()">⏭ Növbəti</button>
-    <button class="btn-red" onclick="stopYoutubeSong()">■ Dayandır</button>
-   </div>
-   <div id="ytQueueList" class="queue-list">Növbə boşdur. Canlıda rəy yazılan mahnılar bura düşəcək.</div>
-   <button onclick="clearYoutubeQueue()">🗑 Növbəni Təmizlə</button>
-   <div id="ytPlayerWrap" style="display:none;border-radius:10px;overflow:hidden;border:1px solid var(--border)">
-    <div id="ytApiHost"></div>
    </div>
   </div>
 
@@ -349,9 +483,9 @@ const DEFAULT_STATE={
  sound:true,
  autoRetry:true,
  bgUrl:"./fon.png",
+ djBgUrl:"",
  ytUrl:"",
  ytApiKey:"",
- songPrefix:"!mahni",
  rules:{rose:15,heart:50,donut:180}
 };
 
@@ -359,24 +493,25 @@ function readUrlParams(){
  const p=new URLSearchParams(location.search);
  const num=(k,d)=>{const n=Number(p.get(k));return Number.isFinite(n)&&n>0?n:d};
  const savedBg=localStorage.getItem("orxan_ice_bg")||"";
+ const savedDjBg=localStorage.getItem("orxan_dj_bg")||"";
  const savedYt=localStorage.getItem("orxan_yt_song")||"";
  const savedKey=localStorage.getItem("orxan_yt_api_key")||"";
- const savedPrefix=localStorage.getItem("orxan_yt_prefix")||DEFAULT_STATE.songPrefix;
  return{
   ...DEFAULT_STATE,
   title:p.get("title")||DEFAULT_STATE.title,
   room:p.get("room")||DEFAULT_STATE.room,
   username:p.get("user")||DEFAULT_STATE.username,
   bgUrl:p.get("bg")||savedBg||DEFAULT_STATE.bgUrl,
+  djBgUrl:savedDjBg||"",
   ytUrl:p.get("yt")||savedYt||DEFAULT_STATE.ytUrl,
   ytApiKey:savedKey,
-  songPrefix:savedPrefix,
   rules:{rose:num("rose",15),heart:num("heart",50),donut:num("donut",180)}
  };
 }
 
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
 let isGameActive=false;
+let isDjActive=false;
 let gameData={
  iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null,
  skyFireworks:[],crowdGazeUntil:0,fireworkFlashUntil:0
@@ -416,23 +551,80 @@ window.onYouTubeIframeAPIReady=function(){
  }
 };
 
-function renderYtQueue(){
- const el=document.getElementById("ytQueueList");
- if(!el)return;
- if(!ytQueue.length){
-  el.textContent=currentYtTrack
-   ? `Hazırda oxuyur: ${currentYtTrack.title} (Növbə boşdur)`
-   : "Növbə boşdur. Canlıda rəy yazılan mahnılar bura düşəcək.";
+function applyDjBackground(url){
+ const djEl=document.getElementById("djStage");
+ if(!djEl)return;
+ const clean=String(url||"").trim();
+ if(!clean){
+  djEl.style.backgroundImage="";
   return;
  }
- el.innerHTML=ytQueue.map((item,idx)=>
-  `<div>${idx+1}. <b>${escapeHtml(item.title)}</b> <span style="color:#94a3b8">(${escapeHtml(item.requestedBy||"link")})</span></div>`
+ djEl.style.backgroundImage=`linear-gradient(180deg,rgba(5,8,17,.55),rgba(5,8,17,.75)),url("${clean.replaceAll('"','')}")`;
+}
+
+function handleDjBgFileSelect(ev){
+ const file=ev.target.files&&ev.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const dataUrl=String(reader.result||"");
+  state.djBgUrl=dataUrl;
+  document.getElementById("inpDjBgUrl").value=dataUrl;
+  try{localStorage.setItem("orxan_dj_bg",dataUrl)}catch(e){}
+  applyDjBackground(dataUrl);
+ };
+ reader.readAsDataURL(file);
+}
+
+function clearDjBgImage(){
+ state.djBgUrl="";
+ document.getElementById("inpDjBgUrl").value="";
+ document.getElementById("inpDjBgFile").value="";
+ try{localStorage.removeItem("orxan_dj_bg")}catch(e){}
+ applyDjBackground("");
+}
+
+function saveDjSettings(){
+ state.djBgUrl=document.getElementById("inpDjBgUrl").value.trim();
+ state.ytUrl=document.getElementById("inpYtUrl").value.trim();
+ state.ytApiKey=document.getElementById("inpYtApiKey").value.trim();
+ try{
+  if(state.djBgUrl && !state.djBgUrl.startsWith("data:")){
+   localStorage.setItem("orxan_dj_bg",state.djBgUrl);
+  }
+  localStorage.setItem("orxan_yt_song",state.ytUrl);
+  localStorage.setItem("orxan_yt_api_key",state.ytApiKey);
+ }catch(e){}
+ applyDjBackground(state.djBgUrl);
+ closeModal("djSettingsModal");
+}
+
+function renderDjQueueUI(){
+ const nowTitle=document.getElementById("djNowTitle");
+ const nowBy=document.getElementById("djNowBy");
+ const qBox=document.getElementById("djQueueBox");
+
+ if(currentYtTrack){
+  if(nowTitle)nowTitle.textContent=currentYtTrack.title;
+  if(nowBy)nowBy.textContent=`Sifarişçi: ${currentYtTrack.requestedBy||"Canlı"}`;
+ }else{
+  if(nowTitle)nowTitle.textContent="Mahnı gözlənilir...";
+  if(nowBy)nowBy.textContent="/isdədihin mahnını yaz oxsun";
+ }
+
+ if(!qBox)return;
+ if(!ytQueue.length){
+  qBox.textContent="Növbə boşdur.";
+  return;
+ }
+ qBox.innerHTML=ytQueue.map((item,idx)=>
+  `<div class="dj-queue-item"><span><b>${idx+1}.</b> ${escapeHtml(item.title)}</span><span style="color:#94a3b8">${escapeHtml(item.requestedBy||"")}</span></div>`
  ).join("");
 }
 
 function clearYoutubeQueue(){
  ytQueue=[];
- renderYtQueue();
+ renderDjQueueUI();
 }
 
 function loadTrackIntoYtPlayer(track){
@@ -440,24 +632,17 @@ function loadTrackIntoYtPlayer(track){
  stopLocalSong();
  ytStoppedByUser=false;
  currentYtTrack=track;
- const wrap=document.getElementById("ytPlayerWrap");
- if(wrap)wrap.style.display="block";
+ renderDjQueueUI();
 
  if(!ytApiReady || !window.YT || !window.YT.Player){
   pendingYtTrack=track;
-  const frame=document.getElementById("ytPlayerFrame");
-  if(frame){
-   frame.src=`https://www.youtube.com/embed/${encodeURIComponent(track.videoId)}?autoplay=1&rel=0&enablejsapi=1`;
-  }
-  document.getElementById("ytSongStatus").textContent=`Oxuyur: ${track.title}`;
-  renderYtQueue();
   return;
  }
 
  if(!ytPlayer){
   ytPlayer=new window.YT.Player("ytApiHost",{
    width:"100%",
-   height:"140",
+   height:"185",
    videoId:track.videoId,
    playerVars:{autoplay:1,rel:0,playsinline:1},
    events:{
@@ -481,8 +666,6 @@ function loadTrackIntoYtPlayer(track){
    ytPlayer.loadVideoById(track.videoId);
   }catch(e){}
  }
- document.getElementById("ytSongStatus").textContent=`Oxuyur: ${track.title}`;
- renderYtQueue();
 }
 
 function playNextYoutubeTrack(fromAutoEnd=false){
@@ -491,28 +674,29 @@ function playNextYoutubeTrack(fromAutoEnd=false){
   loadTrackIntoYtPlayer(nextTrack);
   return;
  }
- const baseVid=extractYoutubeId(state.ytUrl);
- if(baseVid && fromAutoEnd){
-  loadTrackIntoYtPlayer({videoId:baseVid,title:"Əsas YouTube Siyahısı / Link",requestedBy:"Avto"});
-  return;
- }
  if(!fromAutoEnd){
-  document.getElementById("ytSongStatus").textContent="Növbədə başqa mahnı yoxdur.";
+  const nowBy=document.getElementById("djNowBy");
+  if(nowBy)nowBy.textContent="Növbədə başqa mahnı yoxdur.";
  }
- renderYtQueue();
+ renderDjQueueUI();
 }
 
 function enqueueYoutubeTrack(videoId,title="YouTube Mahnısı",requestedBy="Canlı",playImmediatelyIfIdle=true){
  if(!videoId)return;
  const track={videoId,title:title||videoId,requestedBy};
- if(!currentYtTrack || ytStoppedByUser){
-  if(playImmediatelyIfIdle){
-   loadTrackIntoYtPlayer(track);
-   return;
-  }
+ if((!currentYtTrack || ytStoppedByUser) && playImmediatelyIfIdle){
+  loadTrackIntoYtPlayer(track);
+  return;
  }
  ytQueue.push(track);
- renderYtQueue();
+ renderDjQueueUI();
+}
+
+function enqueueManualYoutubeLink(){
+ const raw=document.getElementById("inpYtUrl").value.trim();
+ const vid=extractYoutubeId(raw);
+ if(!vid)return;
+ enqueueYoutubeTrack(vid,"YouTube Linki","Orxan",true);
 }
 
 function handleLocalSongSelect(ev){
@@ -569,10 +753,7 @@ function playYoutubeSong(){
  state.ytUrl=raw;
  try{localStorage.setItem("orxan_yt_song",raw)}catch(e){}
  const vid=extractYoutubeId(raw);
- if(!vid){
-  document.getElementById("ytSongStatus").textContent="Düzgün YouTube linki yapışdır!";
-  return;
- }
+ if(!vid)return;
  loadTrackIntoYtPlayer({videoId:vid,title:"YouTube Linki",requestedBy:"Orxan"});
 }
 
@@ -581,27 +762,10 @@ function stopYoutubeSong(silent=false){
  if(ytPlayer && typeof ytPlayer.stopVideo==="function"){
   try{ytPlayer.stopVideo()}catch(e){}
  }
- const frame=document.getElementById("ytPlayerFrame");
- if(frame)frame.src="";
- const wrap=document.getElementById("ytPlayerWrap");
- if(wrap)wrap.style.display="none";
  if(!silent){
-  document.getElementById("ytSongStatus").textContent="YouTube dayandırıldı.";
+  currentYtTrack=null;
+  renderDjQueueUI();
  }
-}
-
-function extractSongQueryFromComment(rawText){
- const txt=String(rawText||"").trim();
- if(!txt)return"";
- const prefRaw=(document.getElementById("inpSongPrefix")?.value||state.songPrefix||"!mahni").trim();
- const prefEsc=prefRaw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
- const customRx=new RegExp(`^${prefEsc}\\s+(.+)$`,"i");
- const mCustom=txt.match(customRx);
- if(mCustom && mCustom[1])return mCustom[1].trim();
-
- const mAuto=txt.match(/^(?:!mahni|\/mahni|!mahnı|\/mahnı|!song|\/song|mahnı\s*:|mahni\s*:|oxu\s*:)\s*(.+)$/i);
- if(mAuto && mAuto[1])return mAuto[1].trim();
- return"";
 }
 
 async function searchYoutubeByQuery(query){
@@ -647,22 +811,26 @@ async function searchYoutubeByQuery(query){
  return null;
 }
 
+function extractSlashSongQuery(rawText){
+ const txt=String(rawText||"").trim();
+ if(!txt.startsWith("/"))return"";
+ return txt.slice(1).trim();
+}
+
 async function handleSongRequestFromChat(user,rawText){
- const query=extractSongQueryFromComment(rawText);
- if(!query)return;
- setIceBubble(user,`🔍 ${query}`,false,0);
+ const query=extractSlashSongQuery(rawText);
+ if(!query || query.length<2)return;
+
  const found=await searchYoutubeByQuery(query);
  if(!found || !found.videoId){
-  setIceBubble(user,"❌ Tapılmadı",false,0);
-  logConn(`Mahnı tapılmadı (${user}): ${query}`);
+  logConn(`Mahnı tapılmadı (${user}): /${query}`);
   return;
  }
  const wasIdle=!currentYtTrack || ytStoppedByUser;
  enqueueYoutubeTrack(found.videoId,found.title,user,true);
- setIceBubble(user,`🎵 ${found.title}`,true,0);
  logConn(wasIdle
-  ? `Oxuyur (${user}): ${found.title}`
-  : `Növbəyə əlavə edildi (${user}): ${found.title}`
+  ? `DJ Oxuyur (${user}): ${found.title}`
+  : `DJ Növbəyə əlavə etdi (${user}): ${found.title}`
  );
 }
 
@@ -753,14 +921,53 @@ function exitFullscreenIfPossible(){
  }catch(e){}
 }
 
+function openDjMusicScreen(){
+ const lobby=document.getElementById("lobbyScreen");
+ const loading=document.getElementById("loadingPanel");
+ const stage=document.getElementById("gameStage");
+ const djStage=document.getElementById("djStage");
+ const fill=document.getElementById("loadingBarFill");
+ const lText=document.getElementById("loadingText");
+
+ isGameActive=false;
+ lobby.classList.add("hidden");
+ stage.classList.remove("active");
+ djStage.classList.remove("active");
+ if(lText)lText.textContent="DJ MUSIC yüklənir...";
+ loading.classList.add("active");
+ fill.style.width="30%";
+
+ applyDjBackground(state.djBgUrl||"");
+ enterFullscreenIfPossible();
+
+ setTimeout(()=>{fill.style.width="80%";},140);
+ setTimeout(()=>{
+  fill.style.width="100%";
+  isDjActive=true;
+  document.getElementById("app").classList.add("in-game","in-dj","live-mode");
+  document.getElementById("uiSub").textContent="DJ MUSIC";
+  applyDjBackground(state.djBgUrl||"");
+  renderDjQueueUI();
+  setTimeout(()=>{
+   loading.classList.remove("active");
+   djStage.classList.add("active");
+  },100);
+ },300);
+}
+
 function startNewConcert(){
  const lobby=document.getElementById("lobbyScreen");
  const loading=document.getElementById("loadingPanel");
  const stage=document.getElementById("gameStage");
+ const djStage=document.getElementById("djStage");
  const fill=document.getElementById("loadingBarFill");
+ const lText=document.getElementById("loadingText");
 
+ isDjActive=false;
  lobby.classList.add("hidden");
  stage.classList.remove("active");
+ djStage.classList.remove("active");
+ if(lText)lText.textContent="Yeniil konserti yüklənir...";
  loading.classList.add("active");
  fill.style.width="25%";
 
@@ -771,6 +978,7 @@ function startNewConcert(){
  setTimeout(()=>{
   fill.style.width="100%";
   isGameActive=true;
+  document.getElementById("app").classList.remove("in-dj");
   document.getElementById("app").classList.add("in-game","live-mode");
   document.getElementById("uiSub").textContent=`Otaq: ${state.room} • Yeniil konserti`;
   paintShellBg(activeBgResolvedUrl||state.bgUrl||"./fon.png");
@@ -783,12 +991,14 @@ function startNewConcert(){
  },350);
 }
 
-function exitGame(){
+function exitActiveScreen(){
  isGameActive=false;
+ isDjActive=false;
  exitFullscreenIfPossible();
- document.getElementById("app").classList.remove("in-game","live-mode");
+ document.getElementById("app").classList.remove("in-game","in-dj","live-mode");
  document.getElementById("app").style.backgroundImage="";
  document.getElementById("gameStage").classList.remove("active");
+ document.getElementById("djStage").classList.remove("active");
  document.getElementById("loadingPanel").classList.remove("active");
  document.getElementById("lobbyScreen").classList.remove("hidden");
  document.getElementById("uiSub").textContent="Yeniil konserti";
@@ -831,7 +1041,7 @@ function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","
 function addLog(id,msg){const el=document.getElementById(id),t=new Date().toLocaleTimeString("az-AZ",{hour12:false});el.innerHTML=`<div>[${t}] ${escapeHtml(msg)}</div>`+el.innerHTML}
 function logConn(m){addLog("connLog",m)}
 function buildShareUrl(){const b=location.href.split("?")[0],p=new URLSearchParams({room:state.room,title:state.title,user:state.username,rose:state.rules.rose,heart:state.rules.heart,donut:state.rules.donut});if(state.bgUrl && !state.bgUrl.startsWith("data:"))p.set("bg",state.bgUrl);if(state.ytUrl)p.set("yt",state.ytUrl);return b+"?"+p}
-function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl,inpYtUrl:state.ytUrl||"",inpYtApiKey:state.ytApiKey||"",inpSongPrefix:state.songPrefix||"!mahni"};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl();renderYtQueue()}
+function fillFormInputs(){const vals={inpUsername:state.username,inpTitle:state.title,inpRoom:state.room,inpRose:state.rules.rose,inpHeart:state.rules.heart,inpDonut:state.rules.donut,inpBgUrl:state.bgUrl,inpDjBgUrl:state.djBgUrl||"",inpYtUrl:state.ytUrl||"",inpYtApiKey:state.ytApiKey||""};for(const [id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v}document.getElementById("chkAutoRetry").checked=state.autoRetry;document.getElementById("shareLinkBox").textContent=buildShareUrl();renderDjQueueUI()}
 
 function getArenaGeom(){
  const {w,h}=arenaView;
@@ -1465,6 +1675,7 @@ function stepIceArena(now=performance.now()){
 function renderAll(){
  document.getElementById("uiTitle").textContent=state.title;
  applyBackgroundImage(state.bgUrl);
+ applyDjBackground(state.djBgUrl||"");
  resizeIceCanvas();
  fillFormInputs();
 }
@@ -1476,13 +1687,9 @@ function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function saveSettingsAndLink(){
  state.title=document.getElementById("inpTitle").value.trim()||DEFAULT_STATE.title;
  state.room=document.getElementById("inpRoom").value.trim()||DEFAULT_STATE.room;
- state.ytUrl=document.getElementById("inpYtUrl").value.trim();
- state.ytApiKey=document.getElementById("inpYtApiKey").value.trim();
- state.songPrefix=(document.getElementById("inpSongPrefix").value.trim()||DEFAULT_STATE.songPrefix);
  try{
   localStorage.setItem("orxan_yt_song",state.ytUrl);
   localStorage.setItem("orxan_yt_api_key",state.ytApiKey);
-  localStorage.setItem("orxan_yt_prefix",state.songPrefix);
  }catch(e){}
  const bgVal=document.getElementById("inpBgUrl").value.trim()||"./fon.png";
  if(bgVal && !bgVal.startsWith("data:")){try{localStorage.setItem("orxan_ice_bg",bgVal)}catch(e){}}
