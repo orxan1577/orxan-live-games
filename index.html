@@ -92,6 +92,13 @@ button:active{transform:scale(.96)}
  font-weight:800;
 }
 
+.btn-gta-top{
+ background:linear-gradient(90deg,#f59e0b,#ef4444);
+ border:none;
+ color:#fff;
+ font-weight:800;
+}
+
 .btn-back-top{
  position:fixed;
  top:12px;
@@ -194,6 +201,89 @@ button:active{transform:scale(.96)}
  background:#071224;
  box-shadow:inset 0 0 46px rgba(56,189,248,.22),0 14px 30px rgba(0,0,0,.55);
  flex:1;
+}
+
+.gta-stage{
+ display:none;
+ flex:1;
+ width:100vw;
+ min-height:100vh;
+ background:#070b14;
+ position:relative;
+ overflow:hidden;
+}
+.gta-stage.active{
+ display:block;
+}
+.gta-canvas{
+ width:100vw;
+ height:100vh;
+ display:block;
+}
+.gta-hud{
+ position:fixed;
+ top:12px;
+ right:12px;
+ z-index:35;
+ display:none;
+ flex-direction:column;
+ align-items:flex-end;
+ gap:4px;
+ background:rgba(9,13,26,.84);
+ border:1px solid rgba(255,255,255,.2);
+ border-radius:12px;
+ padding:8px 11px;
+ font-size:11px;
+ font-weight:800;
+ color:#f8fafc;
+ pointer-events:none;
+}
+.app-shell.in-gta .gta-hud{
+ display:flex;
+}
+.gta-stars{
+ color:#facc15;
+ letter-spacing:1px;
+}
+.gta-pads{
+ position:fixed;
+ left:0;right:0;bottom:14px;
+ z-index:35;
+ display:none;
+ justify-content:space-between;
+ align-items:flex-end;
+ padding:0 14px;
+ pointer-events:none;
+}
+.app-shell.in-gta .gta-pads{
+ display:flex;
+}
+.gta-pad-group{
+ display:flex;
+ gap:8px;
+ pointer-events:auto;
+}
+.gta-pad-btn{
+ width:52px;height:52px;
+ border-radius:14px;
+ background:rgba(15,23,42,.86);
+ border:1px solid rgba(255,255,255,.26);
+ color:#ffffff;
+ font-size:16px;
+ font-weight:900;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 8px 18px rgba(0,0,0,.45);
+ user-select:none;
+}
+.gta-pad-gas{
+ background:linear-gradient(135deg,#22c55e,#15803d);
+ border-color:rgba(187,247,208,.6);
+}
+.gta-pad-brake{
+ background:linear-gradient(135deg,#ef4444,#b91c1c);
+ border-color:rgba(254,202,202,.6);
 }
 
 .dj-stage{
@@ -449,6 +539,7 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
     <span id="connLabel">Canlını Qoş</span>
    </button>
    <button onclick="openModal('settingsModal')">⚙ Ayar</button>
+   <button class="btn-gta-top" onclick="openGtaMiniScreen()">GTA MINI</button>
    <button class="btn-dj-top" onclick="openDjMusicScreen()">DJ MUSIC</button>
    <button class="btn-concert-top" onclick="startNewConcert()">Yeniil konserti</button>
   </div>
@@ -472,13 +563,32 @@ input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--borde
   <div class="log-box" id="eventLog"></div>
  </main>
 
+ <section id="gtaStage" class="gta-stage">
+  <canvas id="gtaCanvas" class="gta-canvas" width="400" height="700"></canvas>
+  <div id="gtaHud" class="gta-hud">
+   <div id="gtaStars" class="gta-stars">★☆☆☆☆</div>
+   <div id="gtaScore">Xal: 0</div>
+   <div id="gtaSpeed">Sürət: 0 km/s</div>
+  </div>
+  <div id="gtaPads" class="gta-pads">
+   <div class="gta-pad-group">
+    <button class="gta-pad-btn" id="gtaLeftBtn">◀</button>
+    <button class="gta-pad-btn" id="gtaRightBtn">▶</button>
+   </div>
+   <div class="gta-pad-group">
+    <button class="gta-pad-btn gta-pad-brake" id="gtaBrakeBtn">■</button>
+    <button class="gta-pad-btn gta-pad-gas" id="gtaGasBtn">▲</button>
+   </div>
+  </div>
+ </section>
+
  <section id="djStage" class="dj-stage">
-  <div id="djPromptBanner" class="dj-prompt-banner">/isdədihin mahnını yaz oxsun</div>
+  <div id="djPromptBanner" class="dj-prompt-banner">@ İsdədihn mahnını yaz oxsun</div>
 
   <div id="djNextTopLeft" class="dj-next-top-left">
    <div class="dj-next-tag">NÖVBƏTİ MAHNı</div>
    <div id="djNextUser" class="dj-next-user">@izleyici</div>
-   <div id="djNextSong" class="dj-next-song">/ mahnı</div>
+   <div id="djNextSong" class="dj-next-song">@ mahnı</div>
    <div id="djNextTimer" class="dj-next-timer">00:00</div>
   </div>
 
@@ -640,6 +750,7 @@ function readUrlParams(){
 let state=readUrlParams(),socket=null,retryTimer=null,manualDisconnect=false,bridgePin="",connectionGeneration=0;
 let isGameActive=false;
 let isDjActive=false;
+let isGtaActive=false;
 let gameData={
  iceTarget:0,iceGoal:5000,icePlayers:[],thrownClothes:[],houseEvent:null,
  skyFireworks:[],crowdGazeUntil:0,fireworkFlashUntil:0
@@ -665,6 +776,219 @@ let ytStoppedByUser=false;
 let isAutoPlayingNow=false;
 let lastEndedVideoId="";
 let lastEndedAt=0;
+
+let gtaState={
+ w:400,h:700,dpr:1,
+ carX:200,carY:540,carW:38,carH:68,
+ vx:0,speed:6,score:0,stars:1,
+ stripeOffset:0,traffic:[],cashPickups:[],
+ input:{left:false,right:false,gas:false,brake:false}
+};
+
+function resetGtaGame(){
+ const w=gtaState.w||400,h=gtaState.h||700;
+ gtaState.carX=w/2;
+ gtaState.carY=h*.76;
+ gtaState.vx=0;
+ gtaState.speed=6;
+ gtaState.score=0;
+ gtaState.stars=1;
+ gtaState.traffic=[];
+ gtaState.cashPickups=[];
+}
+
+function resizeGtaCanvas(){
+ const canvas=document.getElementById("gtaCanvas");
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect();
+ const w=Math.max(280,Math.floor(rect.width||window.innerWidth||400));
+ const h=Math.max(320,Math.floor(rect.height||window.innerHeight||700));
+ const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+ const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+ if(canvas.width!==pw||canvas.height!==ph){
+  canvas.width=pw;canvas.height=ph;
+  gtaState.w=w;gtaState.h=h;gtaState.dpr=dpr;
+  gtaState.carY=h*.76;
+  if(gtaState.carX<40||gtaState.carX>w-40)gtaState.carX=w/2;
+ }
+}
+window.addEventListener("resize",resizeGtaCanvas);
+
+function bindPadHold(btnId,keyName){
+ const btn=document.getElementById(btnId);
+ if(!btn)return;
+ const onDown=(e)=>{e.preventDefault();gtaState.input[keyName]=true};
+ const onUp=(e)=>{e.preventDefault();gtaState.input[keyName]=false};
+ btn.addEventListener("pointerdown",onDown);
+ btn.addEventListener("pointerup",onUp);
+ btn.addEventListener("pointercancel",onUp);
+ btn.addEventListener("pointerleave",onUp);
+}
+bindPadHold("gtaLeftBtn","left");
+bindPadHold("gtaRightBtn","right");
+bindPadHold("gtaGasBtn","gas");
+bindPadHold("gtaBrakeBtn","brake");
+
+window.addEventListener("keydown",(e)=>{
+ if(!isGtaActive)return;
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")gtaState.input.left=true;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")gtaState.input.right=true;
+ if(e.key==="ArrowUp"||e.key==="w"||e.key==="W")gtaState.input.gas=true;
+ if(e.key==="ArrowDown"||e.key==="s"||e.key==="S")gtaState.input.brake=true;
+});
+window.addEventListener("keyup",(e)=>{
+ if(!isGtaActive)return;
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")gtaState.input.left=false;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")gtaState.input.right=false;
+ if(e.key==="ArrowUp"||e.key==="w"||e.key==="W")gtaState.input.gas=false;
+ if(e.key==="ArrowDown"||e.key==="s"||e.key==="S")gtaState.input.brake=false;
+});
+
+function updateGtaHud(){
+ const stEl=document.getElementById("gtaStars");
+ const scEl=document.getElementById("gtaScore");
+ const spEl=document.getElementById("gtaSpeed");
+ const starsCount=Math.min(5,1+Math.floor(gtaState.score/150));
+ gtaState.stars=starsCount;
+ if(stEl)stEl.textContent="★".repeat(starsCount)+"☆".repeat(5-starsCount);
+ if(scEl)scEl.textContent="Xal: "+Math.floor(gtaState.score);
+ if(spEl)spEl.textContent="Sürət: "+Math.round(gtaState.speed*18)+" km/s";
+}
+
+function stepGtaArena(now=performance.now()){
+ if(!isGtaActive){requestAnimationFrame(stepGtaArena);return;}
+ resizeGtaCanvas();
+ const canvas=document.getElementById("gtaCanvas");
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const {w,h,dpr}=gtaState;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+
+ const roadW=Math.min(w*.82,360);
+ const roadLeft=(w-roadW)/2;
+ const roadRight=roadLeft+roadW;
+
+ let targetSpeed=6.2;
+ if(gtaState.input.gas)targetSpeed=10.5;
+ if(gtaState.input.brake)targetSpeed=2.8;
+ gtaState.speed+=(targetSpeed-gtaState.speed)*.12;
+
+ let steer=0;
+ if(gtaState.input.left)steer-=1;
+ if(gtaState.input.right)steer+=1;
+ gtaState.vx+=(steer*4.8-gtaState.vx)*.22;
+ gtaState.carX+=gtaState.vx;
+ const halfCar=gtaState.carW/2+6;
+ if(gtaState.carX<roadLeft+halfCar){gtaState.carX=roadLeft+halfCar;gtaState.vx=0}
+ if(gtaState.carX>roadRight-halfCar){gtaState.carX=roadRight-halfCar;gtaState.vx=0}
+
+ gtaState.stripeOffset=(gtaState.stripeOffset+gtaState.speed)%44;
+ gtaState.score+=gtaState.speed*.04;
+
+ if(Math.random()<.026){
+  const laneCount=3;
+  const laneW=roadW/laneCount;
+  const laneIdx=Math.floor(Math.random()*laneCount);
+  const tx=roadLeft+laneW*(laneIdx+.5);
+  const colors=["#ef4444","#3b82f6","#a855f7","#ec4899","#14b8a6"];
+  gtaState.traffic.push({
+   x:tx,y:-70,w:36,h:64,
+   vy:gtaState.speed*(.45+Math.random()*.25),
+   color:colors[Math.floor(Math.random()*colors.length)]
+  });
+ }
+
+ if(Math.random()<.022){
+  const cx=roadLeft+24+Math.random()*Math.max(20,roadW-48);
+  gtaState.cashPickups.push({x:cx,y:-30,r:10,vy:gtaState.speed});
+ }
+
+ ctx.fillStyle="#14532d";
+ ctx.fillRect(0,0,w,h);
+
+ ctx.fillStyle="#1e293b";
+ ctx.fillRect(roadLeft,0,roadW,h);
+
+ ctx.fillStyle="#e2e8f0";
+ ctx.fillRect(roadLeft-5,0,5,h);
+ ctx.fillRect(roadRight,0,5,h);
+
+ ctx.strokeStyle="rgba(250,204,21,.82)";
+ ctx.lineWidth=3;
+ ctx.setLineDash([22,22]);
+ ctx.lineDashOffset=-gtaState.stripeOffset;
+ for(let l=1;l<3;l++){
+  const lx=roadLeft+(roadW/3)*l;
+  ctx.beginPath();
+  ctx.moveTo(lx,0);
+  ctx.lineTo(lx,h);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+
+ gtaState.cashPickups=gtaState.cashPickups.filter(c=>c.y<h+40);
+ for(const c of gtaState.cashPickups){
+  c.y+=c.vy;
+  ctx.fillStyle="#22c55e";
+  ctx.beginPath();
+  ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold 11px system-ui,sans-serif";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("$",c.x,c.y);
+
+  if(Math.hypot(c.x-gtaState.carX,c.y-gtaState.carY)<34){
+   c.y=h+100;
+   gtaState.score+=25;
+  }
+ }
+
+ gtaState.traffic=gtaState.traffic.filter(t=>t.y<h+90);
+ for(const t of gtaState.traffic){
+  t.y+=t.vy;
+  ctx.save();
+  ctx.translate(t.x,t.y);
+  ctx.fillStyle="rgba(0,0,0,.4)";
+  ctx.beginPath();
+  ctx.roundRect(-t.w/2+3,-t.h/2+4,t.w,t.h,8);
+  ctx.fill();
+  ctx.fillStyle=t.color;
+  ctx.beginPath();
+  ctx.roundRect(-t.w/2,-t.h/2,t.w,t.h,8);
+  ctx.fill();
+  ctx.fillStyle="#0f172a";
+  ctx.fillRect(-t.w/2+5,-t.h/2+12,t.w-10,14);
+  ctx.restore();
+
+  if(Math.abs(t.x-gtaState.carX)<(t.w+gtaState.carW)*.42 && Math.abs(t.y-gtaState.carY)<(t.h+gtaState.carH)*.42){
+   resetGtaGame();
+   break;
+  }
+ }
+
+ ctx.save();
+ ctx.translate(gtaState.carX,gtaState.carY);
+ ctx.rotate(gtaState.vx*.035);
+ ctx.fillStyle="rgba(0,0,0,.45)";
+ ctx.beginPath();
+ ctx.roundRect(-gtaState.carW/2+3,-gtaState.carH/2+4,gtaState.carW,gtaState.carH,9);
+ ctx.fill();
+ ctx.fillStyle="#facc15";
+ ctx.beginPath();
+ ctx.roundRect(-gtaState.carW/2,-gtaState.carH/2,gtaState.carW,gtaState.carH,9);
+ ctx.fill();
+ ctx.fillStyle="#111827";
+ ctx.fillRect(-gtaState.carW/2+5,-gtaState.carH/2+14,gtaState.carW-10,16);
+ ctx.fillStyle="#fef08a";
+ ctx.fillRect(-gtaState.carW/2+4,-gtaState.carH/2+2,7,4);
+ ctx.fillRect(gtaState.carW/2-11,-gtaState.carH/2+2,7,4);
+ ctx.restore();
+
+ updateGtaHud();
+ requestAnimationFrame(stepGtaArena);
+}
 
 function setSearchStatus(msg){
  const el=document.getElementById("djSearchStatus");
@@ -760,7 +1084,7 @@ function updateNextSongTopLeft(){
 
  box.classList.add("has-next");
  uEl.textContent=formatTiktokHandle(nextItem.requestedBy);
- sEl.textContent="/ "+(nextItem.queryText||nextItem.title);
+ sEl.textContent="@ "+(nextItem.queryText||nextItem.title);
 
  const remSec=getRemainingCurrentSongSeconds();
  if(currentYtTrack && remSec>0){
@@ -790,7 +1114,7 @@ function pushRisingSongRequest(rawUser,songQueryText){
 
  const card=document.createElement("div");
  card.className="dj-request-item";
- card.innerHTML=`<div class="dj-req-user">${escapeHtml(handle)}</div><div class="dj-req-song">/ ${escapeHtml(cleanSong)}</div>`;
+ card.innerHTML=`<div class="dj-req-user">${escapeHtml(handle)}</div><div class="dj-req-song">@ ${escapeHtml(cleanSong)}</div>`;
 
  feed.appendChild(card);
 
@@ -1253,20 +1577,8 @@ async function searchYoutubeByQuery(query){
 function extractSongQueryFromComment(rawText){
  const txt=String(rawText||"").trim();
  if(!txt)return"";
- if(txt.startsWith("/")){
-  return txt.slice(1).trim();
- }
- const lower=txt.toLowerCase();
- const trivialWords=new Set([
-  "salam","selam","hi","hello","sağol","sagol","sağ ol","sag ol","tşk","tsk",
-  "ela","əla","super","gozel","gözəl","qeseng","qəşəng","ok","okey","hm","hə","he","yox",
-  "❤️","💖","💕","🔥","👏","😂","🤣","😍","🥰","👍","🙏","🎉"
- ]);
- const stripped=lower.replace(/[^\p{L}\p{N}\s-]/gu,"").trim();
- if(!stripped || stripped.length<2 || trivialWords.has(stripped) || trivialWords.has(lower)){
-  return"";
- }
- return txt.slice(0,80).trim();
+ if(!txt.startsWith("@"))return"";
+ return txt.slice(1).trim().slice(0,80);
 }
 
 async function handleSongRequestFromChat(user,rawText){
@@ -1375,18 +1687,58 @@ function exitFullscreenIfPossible(){
  }catch(e){}
 }
 
+function openGtaMiniScreen(){
+ const lobby=document.getElementById("lobbyScreen");
+ const loading=document.getElementById("loadingPanel");
+ const stage=document.getElementById("gameStage");
+ const djStage=document.getElementById("djStage");
+ const gtaStage=document.getElementById("gtaStage");
+ const fill=document.getElementById("loadingBarFill");
+ const lText=document.getElementById("loadingText");
+
+ isGameActive=false;
+ isDjActive=false;
+ lobby.classList.add("hidden");
+ stage.classList.remove("active");
+ djStage.classList.remove("active");
+ gtaStage.classList.remove("active");
+ if(lText)lText.textContent="GTA MINI yüklənir...";
+ loading.classList.add("active");
+ fill.style.width="30%";
+
+ enterFullscreenIfPossible();
+
+ setTimeout(()=>{fill.style.width="80%";},140);
+ setTimeout(()=>{
+  fill.style.width="100%";
+  isGtaActive=true;
+  document.getElementById("app").classList.remove("in-dj");
+  document.getElementById("app").classList.add("in-game","in-gta","live-mode");
+  document.getElementById("uiSub").textContent="GTA MINI";
+  resizeGtaCanvas();
+  resetGtaGame();
+  setTimeout(()=>{
+   loading.classList.remove("active");
+   gtaStage.classList.add("active");
+  },100);
+ },280);
+}
+
 function openDjMusicScreen(){
  const lobby=document.getElementById("lobbyScreen");
  const loading=document.getElementById("loadingPanel");
  const stage=document.getElementById("gameStage");
  const djStage=document.getElementById("djStage");
+ const gtaStage=document.getElementById("gtaStage");
  const fill=document.getElementById("loadingBarFill");
  const lText=document.getElementById("loadingText");
 
  isGameActive=false;
+ isGtaActive=false;
  lobby.classList.add("hidden");
  stage.classList.remove("active");
  djStage.classList.remove("active");
+ gtaStage.classList.remove("active");
  if(lText)lText.textContent="DJ MUSIC yüklənir...";
  loading.classList.add("active");
  fill.style.width="30%";
@@ -1398,6 +1750,7 @@ function openDjMusicScreen(){
  setTimeout(()=>{
   fill.style.width="100%";
   isDjActive=true;
+  document.getElementById("app").classList.remove("in-gta");
   document.getElementById("app").classList.add("in-game","in-dj","live-mode");
   document.getElementById("uiSub").textContent="DJ MUSIC";
   applyDjBackground(state.djBgUrl||"");
@@ -1415,13 +1768,16 @@ function startNewConcert(){
  const loading=document.getElementById("loadingPanel");
  const stage=document.getElementById("gameStage");
  const djStage=document.getElementById("djStage");
+ const gtaStage=document.getElementById("gtaStage");
  const fill=document.getElementById("loadingBarFill");
  const lText=document.getElementById("loadingText");
 
  isDjActive=false;
+ isGtaActive=false;
  lobby.classList.add("hidden");
  stage.classList.remove("active");
  djStage.classList.remove("active");
+ gtaStage.classList.remove("active");
  if(lText)lText.textContent="Yeniil konserti yüklənir...";
  loading.classList.add("active");
  fill.style.width="25%";
@@ -1433,7 +1789,7 @@ function startNewConcert(){
  setTimeout(()=>{
   fill.style.width="100%";
   isGameActive=true;
-  document.getElementById("app").classList.remove("in-dj");
+  document.getElementById("app").classList.remove("in-dj","in-gta");
   document.getElementById("app").classList.add("in-game","live-mode");
   document.getElementById("uiSub").textContent=`Otaq: ${state.room} • Yeniil konserti`;
   paintShellBg(activeBgResolvedUrl||state.bgUrl||"./fon.png");
@@ -1449,11 +1805,13 @@ function startNewConcert(){
 function exitActiveScreen(){
  isGameActive=false;
  isDjActive=false;
+ isGtaActive=false;
  exitFullscreenIfPossible();
- document.getElementById("app").classList.remove("in-game","in-dj","live-mode");
+ document.getElementById("app").classList.remove("in-game","in-dj","in-gta","live-mode");
  document.getElementById("app").style.backgroundImage="";
  document.getElementById("gameStage").classList.remove("active");
  document.getElementById("djStage").classList.remove("active");
+ document.getElementById("gtaStage").classList.remove("active");
  document.getElementById("loadingPanel").classList.remove("active");
  document.getElementById("lobbyScreen").classList.remove("hidden");
  document.getElementById("uiSub").textContent="Yeniil konserti";
@@ -2237,6 +2595,7 @@ function disconnectSocket(){
 
 renderAll();
 requestAnimationFrame(stepIceArena);
+requestAnimationFrame(stepGtaArena);
 </script>
 </body>
 </html>
